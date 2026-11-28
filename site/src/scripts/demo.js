@@ -18,6 +18,8 @@
   const PALETTES = JSON.parse(root.dataset.palettes);
   const DEMO_PALETTES = Object.keys(PALETTES);
   const START = JSON.parse(root.dataset.start);
+  const TEXT = JSON.parse(root.dataset.strings);
+  const LANG = root.dataset.lang;
   const NEW_NAME = "Initech - billing +";
   const FOLDER_NAME = "initech-billing";
   const WAITING = ["blocked", "done"];
@@ -55,7 +57,9 @@
     });
   }
 
+  // Keep in step with ordinal() in src/lib/strings.ts.
   function ordinal(n) {
+    if (LANG === "it") return n + "º";
     const suffix = n % 10 === 1 && n !== 11 ? "st" : n % 10 === 2 && n !== 12 ? "nd" : n % 10 === 3 && n !== 13 ? "rd" : "th";
     return n + suffix;
   }
@@ -117,7 +121,7 @@
     groupField.querySelectorAll("[data-g]").forEach((item) => item.classList.toggle("on", item.dataset.g === group));
     renderSwatches(colours[focused.id]);
     const place = window.Herd.planOrder(spaces).indexOf(focused.id) + 1;
-    say(landsField, ordinal(place) + " of " + spaces.length);
+    say(landsField, TEXT.lands.replace("{n}", ordinal(place)).replace("{total}", String(spaces.length)));
     draw(spaces, sidebarOrder(spaces), colours);
   }
 
@@ -144,7 +148,7 @@
     paused = !paused;
     root.classList.toggle("paused", paused);
     pauseButton.setAttribute("aria-pressed", String(paused));
-    say(pauseButton, paused ? "▶ play animation" : "❚❚ pause animation");
+    say(pauseButton, paused ? TEXT.play : TEXT.pause);
     setVisible(visible);
   }
 
@@ -155,12 +159,12 @@
       const focused = spaces.find((space) => space.focus);
       dialog.hidden = true;
       jump.classList.remove("bump");
-      say(note, "A new space, named after its folder, lands at the bottom.");
+      say(note, TEXT.notes.start);
       await paint(spaces);
       await sleep(1600);
 
       dialog.hidden = false;
-      say(note, "Rename it: the colour follows the customer as you type.");
+      say(note, TEXT.notes.typing);
       await preview(spaces, focused, "");
       await sleep(700);
       for (let i = 1; i <= NEW_NAME.length; i++) {
@@ -170,7 +174,7 @@
       await sleep(900);
 
       dialog.hidden = true;
-      say(note, "Enter: \" +\" pins it to the head group, next to its customer's colour.");
+      say(note, TEXT.notes.enter);
       await paint(spaces, window.Herd.planOrder(spaces));
       const row = rowFor(focused);
       row.classList.add("flash");
@@ -180,7 +184,7 @@
       spaces.find((space) => space.label === "ACME - web").state = "blocked";
       await paint(spaces, window.Herd.planOrder(spaces));
       jump.classList.add("bump");
-      say(note, "An agent needs you: herdr-jump counts it. ⌃⌥⌘A takes you there.");
+      say(note, TEXT.notes.blocked);
       await sleep(4200);
     }
   }

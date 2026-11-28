@@ -1,17 +1,24 @@
 ---
 // auto-tab-name's before and after: a tab bar numbered 1, 2, 3, then named after each pane's
 // folder, and what each format gives for one folder. Decorative; the caption says it in words.
+import { STRINGS, type Lang } from "../lib/strings";
+
+interface Props {
+  lang?: Lang;
+}
+const { lang = "en" } = Astro.props;
+const t = STRINGS[lang].tabNames;
 ---
 <figure class="tabnames not-content">
   <div class="term" aria-hidden="true">
     <div class="term-bar"><span class="title">herdr · Initech - crm</span></div>
-    <div class="tabbar"><em>before</em><span>1</span><span>2</span><span>3</span></div>
-    <div class="tabbar"><em>after</em><span class="on">sort</span><span>initech@main</span><span>initech@feature/login</span></div>
+    <div class="tabbar"><em>{t.before}</em><span>1</span><span>2</span><span>3</span></div>
+    <div class="tabbar"><em>{t.after}</em><span class="on">sort</span><span>initech@main</span><span>initech@feature/login</span></div>
     <div class="formats">
       <span class="k">~/tools/initech/sort</span><span class="k">basename</span><span class="v">sort</span>
       <span class="k"></span><span class="k">repo</span><span class="v">initech/sort</span>
       <span class="k"></span><span class="k">repo_branch</span><span class="v">initech@main</span>
     </div>
   </div>
-  <figcaption>Before: tabs named 1, 2, 3. After: each one says where its pane works, worktree branch included.</figcaption>
+  <figcaption>{t.caption}</figcaption>
 </figure>

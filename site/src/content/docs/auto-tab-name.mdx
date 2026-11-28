@@ -1,6 +1,6 @@
 ---
 title: "auto-tab-name: Herdr tabs that name themselves"
-description: "auto-tab-name names each Herdr tab after the folder, repo or branch of its pane, follows coding agents into worktrees, and leaves the tabs you name alone."
+description: "auto-tab-name names each Herdr tab after its pane's folder, repository or branch, follows coding agents into worktrees, and leaves manually named tabs alone."
 ---
 
 import Version from '../../components/Version.astro';
@@ -9,8 +9,8 @@ import TabNames from '../../components/TabNames.astro';
 
 Plugin · v<Version of="auto-tab-name" /> · Herdr <MinHerdr of="auto-tab-name" /> or newer · macOS and Linux
 
-Tabs that name themselves. Every Herdr tab takes the name of the folder its pane is in, keeps it in
-sync as you and your agents move around, and leaves alone the tabs you name yourself.
+auto-tab-name gives each Herdr tab the name of its pane's current folder, keeps it in sync as you
+and your agents move around, and leaves manually named tabs untouched.
 
 ```sh
 herdr plugin install MrBogomips/herdr-tools/auto-tab-name
@@ -20,41 +20,42 @@ herdr plugin install MrBogomips/herdr-tools/auto-tab-name
 
 ## Pick what a name shows
 
-Herdr shows a tab nobody named as its position number. auto-tab-name renames those tabs after their
-pane's folder, and only writes when a name changes. For `~/tools/initech/sort`, inside the
-repository `initech` on branch `main`:
+By default, Herdr labels an unnamed tab with its position number. auto-tab-name renames those tabs
+after their pane's folder, updating a tab only when its name changes. For `~/tools/initech/sort`,
+inside the repository `initech` on branch `main`:
 
 | `format` | Name | Outside a repository |
 | --- | --- | --- |
-| `basename` (default) | `sort` | same |
-| `repo` | `initech/sort` | like `basename` |
-| `last_n` | `initech/sort`, the last `depth` folders | same |
-| `home_path` | `~/tools/initech/sort` | same |
-| `repo_branch` | `initech@main`, or the short hash when detached | like `basename` |
+| `basename` (default) | `sort` | Same |
+| `repo` | `initech/sort` | Same as `basename` |
+| `last_n` | `initech/sort` (last `depth` folders) | Same |
+| `home_path` | `~/tools/initech/sort` | Same |
+| `repo_branch` | `initech@main` (or the short hash when detached) | Same as `basename` |
 
-A linked worktree shows the name of its main repository. The repository is found by reading
-`.git`: no `git` process runs.
+In a linked worktree, the tab shows the main repository's name. auto-tab-name finds the repository
+by reading `.git` directly, without running a `git` process.
 
 ## It follows your agents into worktrees
 
-By default the name comes from the folder of the program in the foreground, not the shell's. When
-an agent started in `~/tools/initech` goes to work in the worktree `.worktrees/login`, its tab says
-so:
+By default, the tab name comes from the foreground program's folder rather than the shell's. When
+an agent starts in `~/tools/initech` and moves into the `.worktrees/login` worktree, the tab
+reflects the change:
 
-| `format` | `"cwd"` (the shell) | `"foreground_cwd"` (default) |
+| `format` | `"cwd"` (shell) | `"foreground_cwd"` (default) |
 | --- | --- | --- |
 | `basename` | `initech` | `login` |
 | `repo_branch` | `initech@main` | `initech@feature/login` |
 
-Herdr has no event for a folder change, so the name follows at the agent's next change of state:
-when it gets ready, and at the latest when the turn that moved it ends.
+Because Herdr has no event for a folder change, the tab name updates at the agent's next state
+change: when it becomes ready, and at the latest when the turn that moved it ends.
 
 ## Your names stay yours
 
-- A new tab shows its position number, so it follows its folder from the start.
-- Rename a tab by hand and it stops following: your name stays.
-- `follow` makes it follow again, and so does renaming it back to its position number.
-- A Herdr restart changes nothing: tabs already named like their folder count as followed.
+- A new tab starts with its position number, so it follows its folder from the start.
+- Renaming a tab manually stops it from following, so your name stays.
+- Running `follow` makes it follow again, as does renaming the tab back to its position number.
+- Restarting Herdr changes nothing: any tab whose name already matches its folder is treated as
+  followed.
 
 ## Key bindings
 
@@ -78,25 +79,28 @@ type = "plugin_action"
 command = "mrbogomips.auto-tab-name.follow"
 ```
 
-On macOS an `alt` key reaches Herdr only when the terminal sends Option as Alt: in iTerm2 set
-Profiles › Keys › Left Option key to "Esc+", in Ghostty set `macos-option-as-alt = left`, and keep
-the right Option for the characters your layout types with it (`~`, `@`, `#` on an Italian
-keyboard). Terminal's "Use Option as Meta key" takes both Option keys, so there, or if you would
-rather not change the terminal, bind `prefix+<letter>` keys instead.
+On macOS, an `alt` binding reaches Herdr only if your terminal sends Option as Alt. In iTerm2, set
+Profiles › Keys › Left Option key to "Esc+"; in Ghostty, set `macos-option-as-alt = left`. That
+leaves the right Option key free for characters your keyboard layout types with it (such as `~`,
+`@` and `#` on an Italian keyboard). Terminal's "Use Option as Meta key" takes both Option keys;
+in Terminal, or if you prefer not to change your terminal settings, bind `prefix+<letter>` keys
+instead.
+
+Each action uses the `mrbogomips.auto-tab-name.` prefix shown above:
 
 | Action | What it does |
 | --- | --- |
 | `configure` | Opens the configuration popup |
 | `toggle` | Turns `auto_sync` on or off |
-| `sync` | Names every followed tab now |
-| `follow` / `unfollow` | Makes the current tab follow its folder, or keeps its name as it is |
-| `refresh` | The quiet run, for the shell integration |
+| `sync` | Renames every followed tab immediately |
+| `follow` / `unfollow` | Makes the current tab follow its folder, or keeps its current name |
+| `refresh` | Runs quietly, intended for shell integration |
 
 ## Instant names with shell integration
 
-Without it, a name catches up at the next focus or tab change. To rename as soon as you `cd`, add
-the lines for your shell; bash and fish versions are in the
-[README](https://github.com/MrBogomips/herdr-tools/tree/main/auto-tab-name#shell-integration-optional).
+Without shell integration, a tab name catches up at the next focus or tab change. To rename the
+tab as soon as you run `cd`, add this hook to `~/.zshrc` (bash and fish versions are in the
+[README](https://github.com/MrBogomips/herdr-tools/tree/main/auto-tab-name#shell-integration-optional)):
 
 ```zsh title="~/.zshrc"
 if [[ $HERDR_ENV == 1 && -n $HERDR_BIN_PATH ]]; then
@@ -106,27 +110,27 @@ if [[ $HERDR_ENV == 1 && -n $HERDR_BIN_PATH ]]; then
 fi
 ```
 
-It runs only inside Herdr, in the background, so the prompt never waits.
+The hook runs only inside Herdr and in the background, so your prompt never waits.
 
 ## Configuration
 
-The `configure` popup edits `config.json` for you; the file is read on every run.
+The `configure` popup updates `config.json` for you; auto-tab-name reads the file on every run.
 
 | Key | Default | Meaning |
 | --- | --- | --- |
-| `auto_sync` | `true` | Rename tabs from the hooks |
-| `format` | `"basename"` | What the name shows, see [formats](#pick-what-a-name-shows) |
-| `depth` | `2` | Folders shown by `last_n` |
-| `max_length` | `24` | Longest name, cut with `…`; `0` for no limit |
-| `source` | `"foreground_cwd"` | Folder of the foreground program, or `"cwd"` for the shell's |
+| `auto_sync` | `true` | Automatically rename tabs from hooks |
+| `format` | `"basename"` | What the name shows (see [formats](#pick-what-a-name-shows)) |
+| `depth` | `2` | Number of folders shown by `last_n` |
+| `max_length` | `24` | Maximum name length before truncating with `…`; `0` disables the limit |
+| `source` | `"foreground_cwd"` | Folder of the foreground program, or `"cwd"` for the shell's folder |
 | `home_tilde` | `true` | Write the home folder as `~` |
 
 ## Good to know
 
-- No Herdr event fires on `cd`: without the shell integration a name catches up at the next focus
-  or tab change.
-- A tab with several panes uses the pane you focused last in it.
-- With `repo` or `repo_branch`, a git repository in your home folder (dotfiles, say) names every
-  folder under home that is in no other repository.
+- Herdr fires no event on `cd`: without shell integration, a tab name updates at the next focus or
+  tab change.
+- In a tab with several panes, auto-tab-name uses the pane you last focused.
+- With `repo` or `repo_branch`, a Git repository in your home folder (such as dotfiles) supplies
+  the name for every folder under home that is not inside another repository.
 
 [Install](/herdr-tools/install/) · [Full README on GitHub](https://github.com/MrBogomips/herdr-tools/tree/main/auto-tab-name)

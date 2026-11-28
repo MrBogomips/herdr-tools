@@ -4,6 +4,13 @@
 // rules, so the page reads the same before and after playground.js runs.
 import { herd } from "../lib/herd";
 import { presetPalettes } from "../lib/repo";
+import { STRINGS, fill, type Lang } from "../lib/strings";
+
+interface Props {
+  lang?: Lang;
+}
+const { lang = "en" } = Astro.props;
+const t = STRINGS[lang].playground;
 
 const SAMPLE = `SYS -
 ACME - web
@@ -35,15 +42,14 @@ const customers = new Set(spaces.filter((space) => !space.parent).map((space) =>
 const used = new Set(Object.values(indices));
 const config = JSON.stringify({ auto_sort: "both", palette: DEFAULT_PALETTE, assign: "sticky" }, null, 2);
 ---
-<div class="play not-content" id="playground" data-palettes={JSON.stringify(palettes)}>
+<div class="play not-content" id="playground" data-palettes={JSON.stringify(palettes)} data-strings={JSON.stringify(t)}>
   <div>
-    <label for="pg-names">Your spaces, one per line</label>
+    <label for="pg-names">{t.names}</label>
     <textarea id="pg-names" spellcheck="false" autocapitalize="off" autocomplete="off">{SAMPLE}</textarea>
-    <p class="hint">Indent a line to make it a worktree of the space above. End a name with <code>&nbsp;+</code>
-      to keep it on top, or <code>&nbsp;-</code> to park it at the bottom.</p>
+    <p class="hint">{t.hintIndent} <code>&nbsp;+</code> {t.hintTop} <code>&nbsp;-</code> {t.hintBottom}</p>
     <div class="controls">
       <div>
-        <label for="pg-palette">palette</label>
+        <label for="pg-palette">{t.palette}</label>
         <select id="pg-palette">
           {Object.entries(palettes).map(([name, list]) => (
             <option value={name} selected={name === DEFAULT_PALETTE}>{`${name} (${list.length})`}</option>
@@ -51,29 +57,29 @@ const config = JSON.stringify({ auto_sort: "both", palette: DEFAULT_PALETTE, ass
         </select>
       </div>
       <fieldset>
-        <legend>assign</legend>
+        <legend>{t.assign}</legend>
         <div class="seg">
           <label><input type="radio" name="pg-assign" value="sticky" checked /> sticky</label>
           <label><input type="radio" name="pg-assign" value="hash" /> hash</label>
         </div>
       </fieldset>
     </div>
-    <p class="hint"><b>sticky</b> keeps customers apart: a new one takes the least-used colour. <b>hash</b> gives a customer the same colour on every machine, with nothing stored.</p>
+    <p class="hint"><b>sticky</b> {t.sticky} <b>hash</b> {t.hash}</p>
   </div>
   <div class="out">
     <div class="term">
-      <div class="term-bar"><span class="title">sidebar, after Space Herder</span></div>
+      <div class="term-bar"><span class="title">{t.terminal}</span></div>
       <div class="term-side">
-        <div class="t"><span>spaces</span><span data-count>{`${spaces.length} spaces · ${customers} customers`}</span></div>
+        <div class="t"><span>spaces</span><span data-count>{fill(t.counter, { spaces: spaces.length, customers })}</span></div>
         <div class="rows" data-rows>
           {rows.map(({ space, colour, group }) => (
             <div class:list={["srow", { child: space.parent }]} style={`color: ${colour}`}><span class="bar"></span><span class="name">{space.label}</span><span class="grp">{group}</span></div>
           ))}
         </div>
       </div>
-      <div class="palette-row" data-swatches role="img" aria-label="Palette colours; outlined ones are in use">
+      <div class="palette-row" data-swatches role="img" aria-label={t.swatches}>
         {colours.map((colour, index) => (
-          <span class:list={["sw", { used: used.has(index) }]} style={`background: ${colour}`} title={colour + (used.has(index) ? " · in use" : "")}></span>
+          <span class:list={["sw", { used: used.has(index) }]} style={`background: ${colour}`} title={colour + (used.has(index) ? ` · ${t.inUse}` : "")}></span>
         ))}
       </div>
     </div>

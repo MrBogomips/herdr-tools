@@ -1,6 +1,6 @@
 ---
 title: "Space Herder: a sidebar that sorts itself"
-description: "Space Herder keeps Herdr's spaces sidebar sorted into groups, gives every space of one customer the same colour, and adds dialogs that preview the result."
+description: "Space Herder keeps Herdr's spaces sidebar sorted into groups, gives every space for a customer the same colour, and adds dialogs that preview the result."
 ---
 
 import Version from '../../components/Version.astro';
@@ -10,86 +10,89 @@ import Palettes from '../../components/Palettes.astro';
 
 Plugin · v<Version of="space-herder" /> · Herdr <MinHerdr of="space-herder" /> or newer · macOS and Linux
 
-Space Herder herds Herdr's spaces sidebar: it keeps it sorted into groups, gives every space of one
-customer the same colour, and replaces Herdr's new-space and rename prompts with dialogs that show
-the result as you type. [Set it up](#set-it-up-in-five-steps), or
+Space Herder keeps Herdr's spaces sidebar sorted into groups, gives every space for a customer the
+same colour, and replaces Herdr's new-space and rename prompts with dialogs that preview the result
+as you type. [Set it up](#set-it-up-in-five-steps), or
 [try the colours in your browser](/herdr-tools/#try-it-in-your-browser).
 
 ```sh
 herdr plugin install MrBogomips/herdr-tools/space-herder
 ```
 
-![Herdr with Space Herder: a sidebar where every customer has its own colour, ACME spaces in blue next to each other, Initech in mauve, LUMON pinned on top and SYS kept at the bottom, with agents working and waiting below](../../../../space-herder/docs/hero.png "Herdr with Space Herder and auto-tab-name, on fictional customers.")
+![Herdr with Space Herder: a sidebar where each customer has its own colour, with ACME spaces grouped in blue, Initech in mauve, LUMON pinned at the top, SYS kept at the bottom, and agents working and waiting below](../../../../space-herder/docs/hero.png "Herdr with Space Herder and auto-tab-name, using fictional customer names.")
 
 ## A sidebar that sorts itself
 
-A suffix in the space name picks its group. Groups come in this order, and inside each one spaces
-sort by name with the suffix removed, ignoring case. Worktree children follow their parent and sit
-right under it.
+A suffix on the space name determines its group. Groups appear in this order, and within each group
+spaces are sorted by name with the suffix removed, ignoring case. Worktree children stay directly
+below their parent.
 
-| Group | Name convention | Example |
+| Group | Naming convention | Example |
 | --- | --- | --- |
-| home | the name `~` | `~`, always first |
-| head | ends with a space and `+` | `LUMON +` |
-| default | no suffix | `ACME - api` |
-| bottom | ends with a space and `-` | `SYS -` |
+| home | The name `~` | `~`, always first |
+| head | Ends with a space and `+` | `LUMON +` |
+| default | No suffix | `ACME - api` |
+| bottom | Ends with a space and `-` | `SYS -` |
 
-The space before the suffix is required, so `C++` stays in the default group. Sort on a key, or
-turn on autosort and let the sidebar sort itself after every new or renamed space:
+The space before the suffix is required, so `C++` stays in the default group. Trigger a sort with a
+key binding, or enable automatic sorting so the sidebar re-sorts whenever you create or rename a
+space:
 
-| `auto_sort` | Sorts after |
+| `auto_sort` | When it sorts |
 | --- | --- |
-| `"off"` (default) | nothing: only the sort key sorts |
-| `"created"` | a space is created, a new worktree space included |
-| `"renamed"` | a space is renamed |
-| `"both"` | either |
+| `"off"` (default) | Manual only (via the sort key binding) |
+| `"created"` | A space is created, including new worktree spaces |
+| `"renamed"` | A space is renamed |
+| `"both"` | A space is created or renamed |
 
-The focused space stays focused, sorting a sorted sidebar changes nothing, and space numbers and
-next/previous-space navigation follow the new order.
+Sorting preserves the focused space, does nothing if the sidebar is already in order, and updates
+space numbers and next/previous-space navigation to match the new order.
 
 ## A colour per customer
 
-The key is the part of the name before the first ` -`: `ACME - api`, `ACME - web` and `ACME +` all
-share `ACME`, so they share a colour. The colour is chosen in this order:
+By default, spaces share a colour when they share the same key: the part of the name before the
+first ` -`. For example, `ACME - api`, `ACME - web` and `ACME +` all share `ACME`, so they get the
+same colour. The colour is chosen in this order:
 
-1. **Rules first.** A regular expression matched against the name; the first match picks the
+1. **Rules.** A regular expression is matched against the space name; the first match sets the
    colour.
-2. **Then a colour picked in a dialog** for that key.
-3. **Otherwise the key's colour**, by `assign`:
-   - `"hash"` (default): a stable SHA-256 hash of the key. The same customer gets the same colour
-     on every machine, with nothing stored.
-   - `"sticky"`: a new key starts from its hash colour but takes the least-used colour when that
-     one is taken, and keeps it. No two customers share a colour until there are more customers
-     than colours.
-4. **Worktree children** take their parent's colour, so a repo's checkouts match it.
+2. **Dialog choice.** A colour chosen for that key in a dialog.
+3. **Automatic assignment**, controlled by `assign`:
+   - `"hash"` (default): derives the colour from a stable SHA-256 hash of the key. The same
+     customer gets the same colour on every machine without storing state.
+   - `"sticky"`: starts from the hash colour, but takes the least-used colour if that one is
+     already taken and keeps it. No two customers share a colour until you have more customers than
+     colours.
+4. **Worktree children** inherit their parent's colour, so a repository's checkouts match it.
 
 :::note
-With hashing alone and 15 colours, the odds that some two of six customers share a colour are
-about 2 in 3. Use `"assign": "sticky"`, or pin a customer to a colour with a rule.
+With hashing alone and 15 colours, the chance that two of six customers share a colour is about 2
+in 3. Use `"assign": "sticky"`, or pin a customer to a colour with a rule.
 :::
 
 ### <PaletteCount /> preset palettes
 
-Accent colours of popular themes, the most distinct first, up to the 15 a sidebar row can hold. Or
-bring your own list of hex colours.
+Each preset uses the accent colours of a popular theme, with the most distinct colours first, up to
+the 15 a sidebar row can hold. You can also provide your own list of hex colours.
 
 <Palettes />
 
 ## Dialogs that show the result
 
-Herdr's own prompts ask only for a name. Space Herder's dialogs open in a popup and show the
-sidebar as it will look: the name with its group suffix, the space in its place and in its colour.
+Herdr's own prompts ask only for a name. Space Herder's dialogs open in a popup and preview how the
+sidebar will look: the name with its group suffix, the space in its sorted position and its
+assigned colour.
 
-![The new-space dialog over a Herdr layout: folder ~/git/initech-crm, name Initech - billing becoming Initech - billing + in the head group, mauve picked in the colour row, and a sidebar preview with Initech - billing + at the top and both Initech spaces in mauve](../../../../space-herder/docs/new-space.png "New space: folder, name, group and colour, with the sidebar preview on the right.")
+![The new-space dialog over a Herdr layout: folder ~/git/initech-crm, name Initech - billing becoming Initech - billing + in the head group, mauve selected in the colour row, and a sidebar preview showing Initech - billing + at the top with both Initech spaces in mauve](../../../../space-herder/docs/new-space.png "New space: folder, name, group and colour, with the sidebar preview on the right.")
 
 | Field | Keys | What it does |
 | --- | --- | --- |
-| Folder (new space) | type, <kbd>Tab</kbd> completes, <kbd>↑</kbd> <kbd>↓</kbd> | Where the space starts: recent folders, open panes' folders and, with zoxide, its best-ranked ones |
-| Name | type, <kbd>Ctrl+W</kbd>, <kbd>Ctrl+U</kbd> | Ending it with ` +` or ` -` picks the group |
-| Group | <kbd>←</kbd> <kbd>→</kbd>, <kbd>+</kbd> <kbd>-</kbd> <kbd>=</kbd> | head, default or bottom |
-| Colour | <kbd>←</kbd> <kbd>→</kbd>, <kbd>a</kbd> for auto | A palette colour for every space of the key, or auto |
+| Folder (new space) | Type, <kbd>Tab</kbd> to complete, <kbd>↑</kbd> <kbd>↓</kbd> | Starting folder: recent folders, open panes' folders and, with zoxide, its top-ranked folders |
+| Name | Type, <kbd>Ctrl+W</kbd>, <kbd>Ctrl+U</kbd> | Ending the name with ` +` or ` -` selects the group |
+| Group | <kbd>←</kbd> <kbd>→</kbd>, <kbd>+</kbd> <kbd>-</kbd> <kbd>=</kbd> | Selects head, default or bottom |
+| Colour | <kbd>←</kbd> <kbd>→</kbd>, <kbd>a</kbd> for auto | A palette colour for every space sharing the key, or auto |
 
-![The rename dialog on ACME - api: blue is picked in the colour row, and the sidebar preview shows ACME - api, its feature-checkout worktree and ACME - web all in blue](../../../../space-herder/docs/rename.png "Renaming ACME - api: picking blue recolours every ACME space at once.")
+![The rename dialog for ACME - api: blue is selected in the colour row, and the sidebar preview shows ACME - api, its feature-checkout worktree and ACME - web all in blue](../../../../space-herder/docs/rename.png "Renaming ACME - api: selecting blue recolours every ACME space at once.")
 
 ## Set it up in five steps
 
@@ -99,8 +102,9 @@ sidebar as it will look: the name with its group suffix, the space in its place 
    herdr plugin install MrBogomips/herdr-tools/space-herder
    ```
 
-2. Optionally create `config.json` in `herdr plugin config-dir mrbogomips.space-herder`. This one
-   sorts after every new or renamed space and keeps customers' colours apart:
+2. Optionally create `config.json` in the directory returned by
+   `herdr plugin config-dir mrbogomips.space-herder`. This example sorts the sidebar whenever you
+   create or rename a space and keeps customer colours distinct:
 
    ```json
    {
@@ -109,14 +113,14 @@ sidebar as it will look: the name with its group suffix, the space in its place 
    }
    ```
 
-3. Generate the sidebar rows; the path shows in a toast:
+3. Generate the sidebar rows; a toast displays the path to the generated file:
 
    ```sh
    herdr plugin action invoke mrbogomips.space-herder.snippet
    ```
 
-4. In `~/.config/herdr/config.toml`, set `rows` of your `[ui.sidebar.spaces]` table to the value
-   from that file, and bind the sort and the dialogs:
+4. In `~/.config/herdr/config.toml`, set `rows` under `[ui.sidebar.spaces]` to the value from that
+   file, and add key bindings for sorting and the dialogs:
 
    ```toml
    [keys]
@@ -139,51 +143,54 @@ sidebar as it will look: the name with its group suffix, the space in its place 
    command = "mrbogomips.space-herder.rename-space"
    ```
 
-5. Check, then reload:
+5. Validate the configuration, then reload it:
 
    ```sh
    herdr config check && herdr server reload-config
    ```
 
 :::warning[Never paste a second `[ui.sidebar.spaces]` table]
-A duplicate table makes the whole config invalid and Herdr falls back to its defaults, key
-bindings included.
+A duplicate table makes the entire configuration invalid, causing Herdr to fall back to its
+defaults, including key bindings.
 :::
 
 ## Configuration
 
-Every key is optional. The file is read on every run, so `auto_sort` changes apply at once.
+Every key in `config.json` is optional. Space Herder reads the file on every run, so changes to
+`auto_sort` apply immediately.
 
 :::note[Changed `palette`, `palette_size` or a rule's colour?]
-The colours live in `config.toml`: run the `snippet` action again, put the new rows in
-`config.toml`, run `herdr server reload-config`, then the `recolor` action. The first comment line
-of the rows carries a fingerprint of the colours, so you can tell whether yours are current.
+Colours are stored in `config.toml`. After changing any of these, run the `snippet` action again,
+copy the new rows into `config.toml`, run `herdr server reload-config`, and then run the `recolor`
+action. The first comment line of the generated rows includes a fingerprint of the colours, so you
+can tell whether your copy is up to date.
 :::
 
 | Key | Default | Meaning |
 | --- | --- | --- |
 | `auto_sort` | `"off"` | `"off"`, `"created"`, `"renamed"` or `"both"` |
-| `palette` | `"catppuccin"` | A preset name, or your own list of hex colours |
-| `palette_size` | all | Use only the first N colours, to leave slots for rule colours |
+| `palette` | `"catppuccin"` | A preset name, or a custom list of hex colours |
+| `palette_size` | all | Uses only the first N colours, leaving slots for rule colours |
 | `assign` | `"hash"` | `"hash"` or `"sticky"` |
 | `key` | `"prefix"` | `"prefix"`, `"suffix"` or `"whole"` |
-| `separator` | `" -"` | Splits prefix from suffix |
-| `marker` | `"▌"` | Drawn before the name in the same colour |
-| `rules` | `[]` | `{"match": "<regex>", "color": ...}`, checked before the key's colour |
+| `separator` | `" -"` | Splits the prefix from the suffix |
+| `marker` | `"▌"` | Drawn before the space name in the same colour |
+| `rules` | `[]` | `{"match": "<regex>", "color": ...}`, evaluated before the key's colour |
 
 The [README](https://github.com/MrBogomips/herdr-tools/tree/main/space-herder#configuration)
 documents every key, the colour slots and the sticky assignments file.
 
 ## Good to know
 
-- Herdr styles a token's foreground only, so there is no background colour: the marker before the
-  name stands in for a swatch.
-- At most 15 colours, the tokens one sidebar row holds next to the agent-state dot.
-- The colours are 24-bit, like the dialogs' swatches: they need a terminal with truecolor support
-  (iTerm2, Ghostty, WezTerm and kitty have it).
-- The colours show in the expanded sidebar; the collapsed rail and the mobile layout keep Herdr's
-  own rendering.
-- `ACME-api` does not split on ` -`: keep the space before the dash, or change `separator`.
-- A space dragged by hand goes back to its group at the next sort.
+- Herdr styles only a token's foreground, not its background, so the marker before the name acts as
+  a colour swatch.
+- You can use at most 15 colours, which is the number of tokens a sidebar row can hold alongside
+  the agent-state dot.
+- Both the sidebar colours and the dialog swatches are 24-bit, so they require a terminal with
+  truecolor support (iTerm2, Ghostty, WezTerm and kitty all support it).
+- Colours appear only in the expanded sidebar; the collapsed rail and mobile layout keep Herdr's
+  default rendering.
+- `ACME-api` does not split on ` -`; keep the space before the dash, or change `separator`.
+- A space dragged manually returns to its group on the next sort.
 
 [Install](/herdr-tools/install/) · [Full README on GitHub](https://github.com/MrBogomips/herdr-tools/tree/main/space-herder)

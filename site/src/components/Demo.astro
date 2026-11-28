@@ -5,6 +5,13 @@
 // the mock is decorative, and its figure's label says what it shows.
 import { herd, type Space } from "../lib/herd";
 import { presetPalettes } from "../lib/repo";
+import { STRINGS, type Lang } from "../lib/strings";
+
+interface Props {
+  lang?: Lang;
+}
+const { lang = "en" } = Astro.props;
+const t = STRINGS[lang].demo;
 
 const DEMO_PALETTES = ["nord", "kanagawa"];
 const NEW_NAME = "Initech - billing +";
@@ -42,10 +49,8 @@ const order = herd.planOrder(spaces);
 const byId = new Map(spaces.map((space) => [space.id, space]));
 const rows = order.map((id, index) => ({ space: byId.get(id)!, y: index * 24, colour: palette[colours[id]] }));
 const waiting = spaces.filter((space) => space.state === "blocked" || space.state === "done").length;
-const label =
-  "Animated demo: a space is renamed Initech - billing +, takes Initech's colour, moves to the head group, then herdr-jump counts a blocked agent";
 ---
-<figure id="demo" class="demo not-content" aria-label={label} data-palettes={JSON.stringify(palettes)} data-start={JSON.stringify(START)}>
+<figure id="demo" class="demo not-content" aria-label={t.label} data-lang={lang} data-strings={JSON.stringify(t)} data-palettes={JSON.stringify(palettes)} data-start={JSON.stringify(START)}>
   <div class="term" aria-hidden="true">
     <div class="term-bar">
       <span class="title" data-text="herdr"></span>
@@ -55,7 +60,7 @@ const label =
           <svg viewBox="0 0 18 18" fill="currentColor"><circle cx="12" cy="5.2" r="2.8"/><path d="M 7.4 13.6 A 4.6 4.6 0 0 1 16.6 13.6 Z"/><g class="jump-cut"><circle cx="6.5" cy="6.4" r="4.2"/><path d="M 0 16.5 A 6.5 6.5 0 0 1 13 16.5 Z"/><rect x="3.2" y="6.4" width="6.6" height="10.1"/></g><circle cx="6.5" cy="6.4" r="3.3"/><path d="M 0.9 16.5 A 5.6 5.6 0 0 1 12.1 16.5 Z"/></svg>
           <b data-count data-text={String(waiting)}></b>
         </span>
-        <span data-text="Thu 15:42"></span>
+        <span data-text={t.clock}></span>
       </span>
     </div>
     <div class="term-body">
@@ -80,7 +85,7 @@ const label =
             <dt data-text="lands"></dt><dd data-lands></dd>
           </dl>
         </div>
-        <p class="term-note" data-note data-text="Renamed, recoloured, sorted · herdr-jump counts 2 agents waiting"></p>
+        <p class="term-note" data-note data-text={t.notes.end}></p>
       </div>
     </div>
     <div class="term-foot">
@@ -88,7 +93,7 @@ const label =
       <span data-text="herdr-jump · ⌃⌥⌘A"></span>
     </div>
   </div>
-  <button class="demo-pause" type="button" data-pause aria-pressed="false" aria-label="Pause the animation" data-text="❚❚ pause animation" hidden></button>
+  <button class="demo-pause" type="button" data-pause aria-pressed="false" aria-label={t.pauseLabel} data-text={t.pause} hidden></button>
 </figure>
 
 <script>

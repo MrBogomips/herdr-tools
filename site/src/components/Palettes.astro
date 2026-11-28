@@ -1,13 +1,20 @@
 ---
 // Space Herder's preset palettes, as swatches, straight from space-herder/palettes.py.
 import { presetPalettes } from "../lib/repo";
+import { STRINGS, type Lang } from "../lib/strings";
+
+interface Props {
+  lang?: Lang;
+}
+const { lang = "en" } = Astro.props;
+const t = STRINGS[lang].palettes;
 
 const palettes = Object.entries(presetPalettes());
 ---
 <ul class="palettes not-content">
   {palettes.map(([name, colours]) => (
     <li>
-      <b>{name}</b> <small>{colours.length} colours</small>
+      <b>{name}</b> <small>{colours.length} {t.colours}</small>
       <span class="swatches" role="img" aria-label={`${name}: ${colours.join(", ")}`}>
         {colours.map((colour) => <span class="sw" style={`background: ${colour}`} title={colour}></span>)}
       </span>

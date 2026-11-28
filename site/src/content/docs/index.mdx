@@ -1,10 +1,10 @@
 ---
-title: "herdr-tools: plugins for Herdr spaces and agents"
-description: "Plugins for the Herdr terminal multiplexer: a sidebar that sorts itself and colours every customer, tabs that name themselves, waiting agents one key away."
+title: "herdr-tools: spaces, tabs and agents for Herdr"
+description: "Tools for the Herdr terminal multiplexer: a sidebar that sorts and colours spaces by customer, tabs that name themselves and waiting agents one key away."
 template: splash
 hero:
   title: Thirty spaces. One herd.
-  tagline: A sidebar that sorts itself, a colour for every customer, tabs that name themselves and every waiting agent one key away. Each tool installs and works on its own; take only the ones you want.
+  tagline: A sidebar that sorts itself, a colour for every customer, tabs that name themselves and every waiting agent one key away. Each tool works on its own; install only the ones you need.
   actions:
     - text: Install in a minute
       link: /herdr-tools/install/
@@ -26,62 +26,61 @@ herdr plugin install MrBogomips/herdr-tools/space-herder
 ```
 
 **Herdr** <MinHerdr /> or newer · **3** tools · **Python** standard library only · **MIT** licence.
-New to Herdr? It is a terminal multiplexer for coding agents: [herdr.dev](https://herdr.dev).
+Herdr is a terminal multiplexer for coding agents ([herdr.dev](https://herdr.dev)).
 
 <Demo />
 
 ## What you get
 
 <CardGrid>
-  <LinkCard title="A sidebar that sorts itself" description="~ first, + on top, - at the bottom, names in order. On a key, or by itself." href="/herdr-tools/space-herder/#a-sidebar-that-sorts-itself" />
+  <LinkCard title="A sidebar that sorts itself" description="~ first, + on top, - at the bottom, names in order. With a shortcut, or automatically." href="/herdr-tools/space-herder/#a-sidebar-that-sorts-itself" />
   <LinkCard title="A colour per customer" description={`Every ACME space in blue, worktrees included. ${Object.keys(presetPalettes()).length} palettes, from Catppuccin to Nord.`} href="/herdr-tools/space-herder/#a-colour-per-customer" />
-  <LinkCard title="Dialogs that show the result" description="See the group, the place and the colour as you type, before you press Enter." href="/herdr-tools/space-herder/#dialogs-that-show-the-result" />
-  <LinkCard title="Tabs that name themselves" description="Folder, repo or branch, and they follow your agents into worktrees." href="/herdr-tools/auto-tab-name/" />
-  <LinkCard title="Agents, one key away" description="Blocked first, oldest wait first, from any macOS app, with a count in the menu bar." href="/herdr-tools/herdr-jump/" />
+  <LinkCard title="Dialogs that show the result" description="See the group, position and colour as you type, before you press Enter." href="/herdr-tools/space-herder/#dialogs-that-show-the-result" />
+  <LinkCard title="Tabs that name themselves" description="Named from the folder, repo or branch, following your agents into worktrees." href="/herdr-tools/auto-tab-name/" />
+  <LinkCard title="Agents, one key away" description="Jump from any macOS app: blocked first, longest waiting first, with a count in the menu bar." href="/herdr-tools/herdr-jump/" />
 </CardGrid>
 
 ## Try it in your browser
 
-Paste your spaces and watch them herd. These are Space Herder's sort and colour rules, ported to
-JavaScript, running in your browser and checked against the plugin on every push. Type your real
-space names, pick one of the <PaletteCount /> palettes, and copy the config that gives you this
-sidebar.
+Paste or type your real space names and watch them herd. The playground runs Space Herder's sort
+and colour rules in your browser (ported to JavaScript and checked against the plugin on every
+push). Pick one of the <PaletteCount /> palettes and copy the config that reproduces that sidebar.
 
 <Playground />
 
 ## Three suffixes, zero dragging
 
-Name spaces `CUSTOMER - project`, mark the ones you always want on top with ` +` and the parking
-lot with ` -`. Space Herder does the rest.
+Name spaces `CUSTOMER - project`, mark the ones you always want at the top with ` +` and the ones
+to keep at the bottom with ` -`. Space Herder does the rest.
 
 | Name | Where it goes |
 | --- | --- |
 | `~` | Home, always first. |
-| `LUMON +` | The head group, always on top. |
-| `ACME - api` | One colour per customer, side by side, worktrees right under their parent. |
+| `LUMON +` | The head group, always at the top. |
+| `ACME - api` | Grouped by customer in one colour, with worktrees directly under their parent. |
 | `SYS -` | The bottom group, out of the way. |
 
-![The spaces sidebar close up: ~ first, Initech - billing + and LUMON + in the head group, ACME - api with its feature-checkout worktree and ACME - web in blue, Globex - etl, Initech - crm in mauve, SYS - at the bottom](../../../../space-herder/docs/sidebar.png "The real sidebar: Catppuccin palette, sticky colours.")
+![Close-up of the spaces sidebar: ~ first, Initech - billing + and LUMON + in the head group, ACME - api with its feature-checkout worktree and ACME - web in blue, Globex - etl, Initech - crm in mauve, and SYS - at the bottom](../../../../space-herder/docs/sidebar.png "The real sidebar: Catppuccin palette, sticky colours.")
 
 ## See where it lands before you press Enter
 
-The new-space and rename dialogs preview the sidebar as you type: the group a suffix picks, the
-place the space takes, and its customer's colour. Pick another colour and every space of that
-customer follows. [More on the dialogs](/herdr-tools/space-herder/#dialogs-that-show-the-result).
+The new-space and rename dialogs preview the sidebar as you type: the group a suffix selects, the
+space's position and its customer colour. Pick a different colour and every space for that
+customer updates to match. [More on the dialogs](/herdr-tools/space-herder/#dialogs-that-show-the-result).
 
-![The Space Herder new-space dialog over a Herdr layout: folder ~/git/initech-crm, the name Initech - billing becoming Initech - billing + in the head group, mauve picked in the colour row, and a sidebar preview with Initech - billing + at the top and both Initech spaces in mauve](../../../../space-herder/docs/new-space.png "Folder, name, group, colour, Enter.")
+![The Space Herder new-space dialog over a Herdr layout: folder ~/git/initech-crm, the name Initech - billing becoming Initech - billing + in the head group, mauve selected in the colour row, and a sidebar preview with Initech - billing + at the top and both Initech spaces in mauve](../../../../space-herder/docs/new-space.png "Folder, name, group, colour, Enter.")
 
 ## Every waiting agent, one key away
 
-Run five agents and they queue up for you: a permission here, a finished review there. herdr-jump,
-a companion for macOS, lines them up first come, first served, says how long each has waited, and
-takes you to its pane with Enter, whatever app you are in. It needs only a running Herdr: no
-plugin, nothing to set up inside Herdr.
+Run five agents and they queue up for you: a permission prompt here, a finished review there.
+herdr-jump, a macOS companion, lists them oldest first, shows how long each has been waiting and
+jumps straight to its pane when you press Enter, from whichever app you are in. It only needs
+Herdr running: no plugin and no setup inside Herdr.
 
-- <kbd>⌃⌥⌘A</kbd> opens the agents picker.
-- <kbd>⌃⌥⌘I</kbd> brings your terminal forward, and takes you back.
+- <kbd>⌃⌥⌘A</kbd> opens the agent picker.
+- <kbd>⌃⌥⌘I</kbd> brings your terminal to the front and switches you back.
 
-![The herdr-jump picker: blocked agents with orange pause icons on top, then finished ones with green check marks, each with how long it has waited, then the idle and working agents](../../../../herdr-jump/docs/picker.png "Blocked first, then done, oldest wait first.")
+![The herdr-jump picker: blocked agents with orange pause icons at the top, followed by finished agents with green check marks, each showing how long it has been waiting, and then idle and working agents](../../../../herdr-jump/docs/picker.png "Blocked first, then finished, longest waiting first.")
 
 [Meet herdr-jump](/herdr-tools/herdr-jump/).
 
@@ -89,24 +88,23 @@ plugin, nothing to set up inside Herdr.
 
 <CardGrid>
   <Card title="Each one stands alone">
-    No tool needs another. The plugins use the Python standard library only, from 3.9 (the system
-    Python of macOS, with the Command Line Tools) to the latest; herdr-jump needs only the Herdr
-    server.
+    No tool depends on another. The plugins rely only on the Python standard library, from Python
+    3.9 (the macOS system Python, with the Command Line Tools) to the latest; herdr-jump needs
+    only the Herdr server.
   </Card>
   <Card title="Read it first">
-    Herdr shows the manifest and the commands before installing. The code is plain Python: no
-    build step, no dependencies.
+    Herdr shows the manifest and commands before installing. The code is plain Python, with no
+    build step and no dependencies.
   </Card>
   <Card title="Tested on every push">
-    CI runs every plugin's tests on macOS with the system Python and with Python 3.13 and 3.14,
-    and on Ubuntu.
+    CI runs every plugin's test suite on Ubuntu and on macOS with the system Python, Python 3.13
+    and Python 3.14.
   </Card>
 </CardGrid>
 
 ## Give your herd some order
 
-Pick the tools you want; each one installs, updates and uninstalls on its own, and none needs
-another.
+Pick the tools you want; each installs, updates and uninstalls independently.
 
 ```sh
 herdr plugin install MrBogomips/herdr-tools/space-herder

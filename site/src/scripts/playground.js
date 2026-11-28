@@ -10,6 +10,7 @@
   if (!host || !window.Herd) return;
 
   const PALETTES = JSON.parse(host.dataset.palettes);
+  const TEXT = JSON.parse(host.dataset.strings);
   const MAX_SPACES = 200;
   const DEBOUNCE_MS = 120;
   const GROUP_LABELS = { home: "home", head: "head +", default: "", bottom: "bottom -" };
@@ -51,7 +52,7 @@
       const sw = document.createElement("span");
       sw.className = "sw" + (used.has(index) ? " used" : "");
       sw.style.background = colour;
-      sw.title = colour + (used.has(index) ? " · in use" : "");
+      sw.title = colour + (used.has(index) ? " · " + TEXT.inUse : "");
       swatches.appendChild(sw);
     });
   }
@@ -72,7 +73,7 @@
     rows.textContent = "";
     for (const id of window.Herd.planOrder(spaces)) rows.appendChild(row(byId.get(id), colours[indices[id]]));
     const keys = new Set(spaces.filter((space) => !space.parent).map((space) => window.Herd.deriveKey(space.label)));
-    counter.textContent = spaces.length + " spaces · " + keys.size + " customers";
+    counter.textContent = TEXT.counter.replace("{spaces}", String(spaces.length)).replace("{customers}", String(keys.size));
     drawSwatches(colours, new Set(Object.values(indices)));
     drawConfig(paletteName, assign);
   }
