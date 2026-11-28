@@ -1,33 +1,27 @@
 /* demo.js: the home page's session mock. A space named after its folder is renamed
    "Initech - billing +": it takes Initech's colour as you type, joins the head group on Enter
    and slides into place; then an agent blocks and herdr-jump's count goes up. It loops while it
-   is on screen; with reduced motion it shows the end state. Sorting and colours come from
-   herd.js, the same rules as Space Herder. */
+   is on screen; with reduced motion it keeps the end state the page was built with. Sorting and
+   colours come from herd.js, the same rules as Space Herder.
+
+   The mock is decorative (aria-hidden, described by its figure's label): every text it shows sits
+   in a data-text attribute that CSS draws, so the page's text is the same with and without
+   JavaScript. Demo.astro renders the end state; this script must keep its markup. */
 (function () {
   "use strict";
 
   const root = document.getElementById("demo");
-  if (!root || !window.Herd || !window.PALETTES) return;
+  if (!root || !window.Herd) return;
 
   const ROW_HEIGHT = 24;
   // Palettes whose sticky colours keep the demo's five customers clearly apart; one per loop.
-  const DEMO_PALETTES = ["nord", "kanagawa"];
+  const PALETTES = JSON.parse(root.dataset.palettes);
+  const DEMO_PALETTES = Object.keys(PALETTES);
+  const START = JSON.parse(root.dataset.start);
   const NEW_NAME = "Initech - billing +";
   const FOLDER_NAME = "initech-billing";
   const WAITING = ["blocked", "done"];
   const GLYPHS = { blocked: "●", working: "●", done: "●", idle: "○", none: "·" };
-  const STATE_COLOURS = { blocked: "#f38ba8", working: "#f9e2af", done: "#94e2d5", idle: "#a6e3a1", none: "#6c7086" };
-  const START = [
-    { label: "~", state: "none" },
-    { label: "LUMON +", state: "blocked" },
-    { label: "ACME - api", state: "working" },
-    { label: "feature-checkout", state: "working", child: true },
-    { label: "ACME - web", state: "working" },
-    { label: "Globex - etl", state: "idle" },
-    { label: "Initech - crm", state: "idle" },
-    { label: "SYS -", state: "none" },
-    { label: FOLDER_NAME, state: "none", focus: true },
-  ];
 
   const rowsHost = root.querySelector("[data-rows]");
   const dialog = root.querySelector("[data-dialog]");
@@ -44,8 +38,12 @@
 
   let visible = false;
   let paused = false;
-  let palette = window.PALETTES[DEMO_PALETTES[0]];
+  let palette = PALETTES[DEMO_PALETTES[0]];
   let waiters = [];
+
+  const say = (element, text) => {
+    element.dataset.text = text;
+  };
 
   function freshSpaces() {
     let parent = null;
@@ -86,11 +84,11 @@
       row.classList.toggle("child", !!space.parent);
       row.classList.toggle("focus", space.focus);
       const dot = row.querySelector(".dot");
-      dot.textContent = GLYPHS[space.state];
-      dot.style.color = STATE_COLOURS[space.state];
-      row.querySelector(".name").textContent = space.label;
+      say(dot, GLYPHS[space.state]);
+      dot.dataset.state = space.state;
+      say(row.querySelector(".name"), space.label);
     });
-    count.textContent = spaces.filter((space) => WAITING.includes(space.state)).length;
+    say(count, String(spaces.filter((space) => WAITING.includes(space.state)).length));
   }
 
   function sidebarOrder(spaces) {
@@ -115,17 +113,17 @@
     focused.label = typed || FOLDER_NAME;
     const colours = await window.Herd.colourSpaces(spaces, palette, "sticky");
     const group = window.Herd.splitLabel(focused.label).group;
-    nameField.firstChild.textContent = typed;
+    say(nameField.firstElementChild, typed);
     groupField.querySelectorAll("[data-g]").forEach((item) => item.classList.toggle("on", item.dataset.g === group));
     renderSwatches(colours[focused.id]);
     const place = window.Herd.planOrder(spaces).indexOf(focused.id) + 1;
-    landsField.textContent = ordinal(place) + " of " + spaces.length;
+    say(landsField, ordinal(place) + " of " + spaces.length);
     draw(spaces, sidebarOrder(spaces), colours);
   }
 
   function usePalette(name) {
-    palette = window.PALETTES[name];
-    paletteLabel.textContent = name;
+    palette = PALETTES[name];
+    say(paletteLabel, name);
   }
 
   function setVisible(isVisible) {
@@ -146,19 +144,8 @@
     paused = !paused;
     root.classList.toggle("paused", paused);
     pauseButton.setAttribute("aria-pressed", String(paused));
-    pauseButton.textContent = paused ? "▶ play animation" : "❚❚ pause animation";
+    say(pauseButton, paused ? "▶ play animation" : "❚❚ pause animation");
     setVisible(visible);
-  }
-
-  async function finalState() {
-    usePalette(DEMO_PALETTES[0]);
-    const spaces = freshSpaces();
-    const focused = spaces.find((space) => space.focus);
-    focused.label = NEW_NAME;
-    spaces.find((space) => space.label === "ACME - web").state = "blocked";
-    dialog.hidden = true;
-    note.textContent = "Renamed, recoloured, sorted · herdr-jump counts 2 agents waiting";
-    await paint(spaces, window.Herd.planOrder(spaces));
   }
 
   async function loop() {
@@ -168,12 +155,12 @@
       const focused = spaces.find((space) => space.focus);
       dialog.hidden = true;
       jump.classList.remove("bump");
-      note.textContent = "A new space, named after its folder, lands at the bottom.";
+      say(note, "A new space, named after its folder, lands at the bottom.");
       await paint(spaces);
       await sleep(1600);
 
       dialog.hidden = false;
-      note.textContent = "Rename it: the colour follows the customer as you type.";
+      say(note, "Rename it: the colour follows the customer as you type.");
       await preview(spaces, focused, "");
       await sleep(700);
       for (let i = 1; i <= NEW_NAME.length; i++) {
@@ -183,7 +170,7 @@
       await sleep(900);
 
       dialog.hidden = true;
-      note.textContent = "Enter: \" +\" pins it to the head group, next to its customer's colour.";
+      say(note, "Enter: \" +\" pins it to the head group, next to its customer's colour.");
       await paint(spaces, window.Herd.planOrder(spaces));
       const row = rowFor(focused);
       row.classList.add("flash");
@@ -193,24 +180,16 @@
       spaces.find((space) => space.label === "ACME - web").state = "blocked";
       await paint(spaces, window.Herd.planOrder(spaces));
       jump.classList.add("bump");
-      note.textContent = "An agent needs you: herdr-jump counts it. ⌃⌥⌘A takes you there.";
+      say(note, "An agent needs you: herdr-jump counts it. ⌃⌥⌘A takes you there.");
       await sleep(4200);
     }
   }
 
-  // Without crypto.subtle (plain HTTP) there are no colours to show: keep the static fallback.
-  function giveUp() {
-    root.classList.add("static");
-  }
-
-  nameField.innerHTML = '<span></span><span class="caret">&nbsp;</span>';
-  if (reducedMotion) {
-    pauseButton.hidden = true;
-    finalState().catch(giveUp);
-    return;
-  }
+  // With reduced motion, or if the loop fails, the end state the page was built with stays.
+  if (reducedMotion) return;
+  pauseButton.hidden = false;
   pauseButton.addEventListener("click", togglePause);
   new IntersectionObserver((entries) => setVisible(entries[0].isIntersecting), { threshold: 0.25 }).observe(root);
   document.addEventListener("visibilitychange", () => setVisible(visible));
-  loop().catch(giveUp);
+  loop().catch((err) => console.error("herdr-tools demo stopped:", err));
 })();

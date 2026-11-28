@@ -1,0 +1,98 @@
+---
+title: "herdr-tools: plugin per gli spazi di Herdr"
+description: "Plugin per il multiplexer di terminale Herdr: una barra degli spazi che si ordina da sola e colora ogni cliente, schede che si danno un nome e agenti in attesa a un tasto."
+template: splash
+hero:
+  title: Trenta spazi. Un solo gregge.
+  tagline: Una barra laterale che si ordina da sola, un colore per ogni cliente, schede che si danno un nome da sole e ogni agente in attesa a portata di tasto. Ogni strumento si installa e funziona da solo; prendi solo quelli che ti servono.
+  actions:
+    - text: Installa in un minuto
+      link: /herdr-tools/it/install/
+      icon: right-arrow
+    - text: Prova nel browser (in inglese)
+      link: /herdr-tools/#try-it-in-your-browser
+      variant: minimal
+---
+
+import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
+import MinHerdr from '../../../components/MinHerdr.astro';
+import { presetPalettes } from '../../../lib/repo';
+
+```sh
+herdr plugin install MrBogomips/herdr-tools/space-herder
+```
+
+**Herdr** <MinHerdr /> o successivo · **3** strumenti · **Python**, solo libreria standard · licenza **MIT**.
+Non conosci Herdr? È un multiplexer di terminale per gli agenti di programmazione:
+[herdr.dev](https://herdr.dev).
+
+## Che cosa ottieni
+
+Le pagine dei singoli strumenti sono in inglese.
+
+<CardGrid>
+  <LinkCard title="Una barra che si ordina da sola" description="~ per primo, + in cima, - in fondo, i nomi in ordine. Con un tasto, o da sola." href="/herdr-tools/it/space-herder/" />
+  <LinkCard title="Un colore per cliente" description={`Ogni spazio di ACME in blu, worktree comprese. ${Object.keys(presetPalettes()).length} palette, da Catppuccin a Nord.`} href="/herdr-tools/it/space-herder/" />
+  <LinkCard title="Finestre di dialogo che mostrano il risultato" description="Vedi il gruppo, la posizione e il colore mentre scrivi, prima di premere Invio." href="/herdr-tools/it/space-herder/" />
+  <LinkCard title="Schede che si danno un nome" description="Cartella, repository o branch, e seguono i tuoi agenti dentro le worktree." href="/herdr-tools/it/auto-tab-name/" />
+  <LinkCard title="Gli agenti, a un tasto" description="Prima quelli bloccati, poi chi aspetta da più tempo, da qualsiasi app di macOS, con un contatore nella barra dei menu." href="/herdr-tools/it/herdr-jump/" />
+</CardGrid>
+
+## Tre suffissi, niente trascinamenti
+
+Chiama gli spazi `CLIENTE - progetto`, segna con ` +` quelli che vuoi sempre in cima e con ` -` il
+parcheggio. Al resto pensa Space Herder.
+
+| Nome | Dove va |
+| --- | --- |
+| `~` | Home, sempre per primo. |
+| `LUMON +` | Il gruppo di testa, sempre in cima. |
+| `ACME - api` | Un colore per cliente, spazi affiancati, le worktree subito sotto il loro spazio. |
+| `SYS -` | Il gruppo di fondo, fuori dai piedi. |
+
+![La barra degli spazi da vicino: ~ per primo, Initech - billing + e LUMON + nel gruppo di testa, ACME - api con la sua worktree feature-checkout e ACME - web in blu, Globex - etl, Initech - crm in malva, SYS - in fondo](../../../../../space-herder/docs/sidebar.png "La barra vera: palette Catppuccin, colori sticky.")
+
+## Ogni agente in attesa, a un tasto
+
+Con cinque agenti al lavoro si mettono in coda: un permesso qui, una revisione finita là.
+herdr-jump, un companion per macOS, li mette in fila in ordine di arrivo, dice da quanto aspetta
+ciascuno e con Invio ti porta al suo pannello, da qualunque app. Gli basta un Herdr in esecuzione:
+nessun plugin, niente da configurare dentro Herdr.
+
+- <kbd>⌃⌥⌘A</kbd> apre l'elenco degli agenti.
+- <kbd>⌃⌥⌘I</kbd> porta in primo piano il terminale, e ti riporta indietro.
+
+## Script brevi, da leggere prima di eseguirli
+
+<CardGrid>
+  <Card title="Ognuno sta in piedi da solo">
+    Nessuno strumento ha bisogno di un altro. I plugin usano solo la libreria standard di Python,
+    dalla 3.9 (il Python di sistema di macOS, con i Command Line Tools) all'ultima; a herdr-jump
+    basta il server di Herdr.
+  </Card>
+  <Card title="Prima leggilo">
+    Herdr mostra il manifest e i comandi prima di installare. Il codice è Python semplice: niente
+    build, niente dipendenze.
+  </Card>
+  <Card title="Verificato a ogni push">
+    La CI esegue i test di ogni plugin su macOS con il Python di sistema e con Python 3.13 e 3.14,
+    e su Ubuntu.
+  </Card>
+</CardGrid>
+
+## Metti ordine nel tuo gregge
+
+Scegli gli strumenti che vuoi: ognuno si installa, si aggiorna e si disinstalla da solo, e nessuno
+ha bisogno degli altri.
+
+```sh
+herdr plugin install MrBogomips/herdr-tools/space-herder
+herdr plugin install MrBogomips/herdr-tools/auto-tab-name
+curl -fsSL https://raw.githubusercontent.com/MrBogomips/herdr-tools/main/herdr-jump/install.sh | sh
+```
+
+La [guida all'installazione](/herdr-tools/it/install/) spiega requisiti, aggiornamenti, come fissare
+una release e come lavorare sul codice.
+
+Plugin della comunità per [Herdr](https://herdr.dev), non affiliati al progetto Herdr. I nomi dei
+clienti su questo sito (ACME, Globex, Initech, Lumon) sono di fantasia.

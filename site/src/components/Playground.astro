@@ -1,0 +1,88 @@
+---
+// "Try it": the visitor's space names sorted and coloured with Space Herder's rules (herd.js), and
+// the config.json that gives that sidebar. The build renders the default names with the same
+// rules, so the page reads the same before and after playground.js runs.
+import { herd } from "../lib/herd";
+import { presetPalettes } from "../lib/repo";
+
+const SAMPLE = `SYS -
+ACME - web
+Globex - etl
+LUMON +
+ACME - api
+  feature-checkout
+~
+Initech - crm
+Initech - billing +
+Globex - docs`;
+const DEFAULT_PALETTE = "catppuccin";
+const GROUP_LABELS = { home: "home", head: "head +", default: "", bottom: "bottom -" };
+
+const palettes = presetPalettes();
+const colours = palettes[DEFAULT_PALETTE];
+const spaces = herd.parseSpaces(SAMPLE);
+const indices = await herd.colourSpaces(spaces, colours, "sticky");
+const byId = new Map(spaces.map((space) => [space.id, space]));
+const rows = herd.planOrder(spaces).map((id) => {
+  const space = byId.get(id)!;
+  return {
+    space,
+    colour: colours[indices[id]],
+    group: space.parent ? "" : GROUP_LABELS[herd.splitLabel(space.label).group],
+  };
+});
+const customers = new Set(spaces.filter((space) => !space.parent).map((space) => herd.deriveKey(space.label))).size;
+const used = new Set(Object.values(indices));
+const config = JSON.stringify({ auto_sort: "both", palette: DEFAULT_PALETTE, assign: "sticky" }, null, 2);
+---
+<div class="play not-content" id="playground" data-palettes={JSON.stringify(palettes)}>
+  <div>
+    <label for="pg-names">Your spaces, one per line</label>
+    <textarea id="pg-names" spellcheck="false" autocapitalize="off" autocomplete="off">{SAMPLE}</textarea>
+    <p class="hint">Indent a line to make it a worktree of the space above. End a name with <code>&nbsp;+</code>
+      to keep it on top, or <code>&nbsp;-</code> to park it at the bottom.</p>
+    <div class="controls">
+      <div>
+        <label for="pg-palette">palette</label>
+        <select id="pg-palette">
+          {Object.entries(palettes).map(([name, list]) => (
+            <option value={name} selected={name === DEFAULT_PALETTE}>{`${name} (${list.length})`}</option>
+          ))}
+        </select>
+      </div>
+      <fieldset>
+        <legend>assign</legend>
+        <div class="seg">
+          <label><input type="radio" name="pg-assign" value="sticky" checked /> sticky</label>
+          <label><input type="radio" name="pg-assign" value="hash" /> hash</label>
+        </div>
+      </fieldset>
+    </div>
+    <p class="hint"><b>sticky</b> keeps customers apart: a new one takes the least-used colour.
+      <b>hash</b> gives a customer the same colour on every machine, with nothing stored.</p>
+  </div>
+  <div class="out">
+    <div class="term">
+      <div class="term-bar"><span class="title">sidebar, after Space Herder</span></div>
+      <div class="term-side">
+        <div class="t"><span>spaces</span><span data-count>{`${spaces.length} spaces · ${customers} customers`}</span></div>
+        <div class="rows" data-rows>
+          {rows.map(({ space, colour, group }) => (
+            <div class:list={["srow", { child: space.parent }]} style={`color: ${colour}`}><span class="bar"></span><span class="name">{space.label}</span><span class="grp">{group}</span></div>
+          ))}
+        </div>
+      </div>
+      <div class="palette-row" data-swatches role="img" aria-label="Palette colours; outlined ones are in use">
+        {colours.map((colour, index) => (
+          <span class:list={["sw", { used: used.has(index) }]} style={`background: ${colour}`} title={colour + (used.has(index) ? " · in use" : "")}></span>
+        ))}
+      </div>
+    </div>
+    <pre class="code" aria-label="config.json"><code data-config>{config}</code></pre>
+  </div>
+</div>
+
+<script>
+  import "../scripts/herd.js";
+  import "../scripts/playground.js";
+</script>

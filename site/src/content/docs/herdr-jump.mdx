@@ -1,0 +1,202 @@
+---
+title: "herdr-jump: waiting agents, one key away"
+description: "herdr-jump, a Hammerspoon Spoon for macOS: one key to a list of your Herdr agents, blocked first, and a menu bar count of the ones waiting. No plugin needed."
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+import Version from '../../components/Version.astro';
+import MinHerdr from '../../components/MinHerdr.astro';
+
+Companion for macOS · v<Version of="herdr-jump" /> · Hammerspoon · Herdr <MinHerdr of="herdr-jump" /> or newer · any terminal · no plugin needed
+
+Your agents, one key away from any app. One key back to your terminal, one key to the agent that
+needs you, and a menu bar icon that counts the agents waiting for you. It needs only a running
+Herdr: no plugin, nothing to set up inside Herdr. See
+[what the installer does](#one-line-to-install-the-same-line-to-update), or start from the
+[use cases](#run-five-agents-serve-them-in-turn).
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/MrBogomips/herdr-tools/main/herdr-jump/install.sh | sh
+```
+
+![The agents picker: two blocked agents with orange pause icons on top, each with the shortcut ⌘1 or ⌘2, then two finished agents with green check marks, ⌘3 and ⌘4, each with an outlined bookmark after its title; then an idle agent with a pink bookmark, to review since 12:37; then a working agent coordinating a release, with an outlined bookmark and its three sub-sessions on compact indented lines under it: the finished one with ⌘5, an idle one with a yellow bookmark, a working one; then a working agent marked with a teal bookmark; a line at the bottom explains the icons, the three bookmark colors, the sort in use and the arrow keys](../../../../herdr-jump/docs/picker.png "The picker (⌃⌥⌘A, from any app): blocked first, then done, each oldest first, each a ⌘ key away; then the agents marked to review (a pink, yellow or teal bookmark); sub-sessions under their master. Tab sorts newest first or by name.")
+
+## Run five agents. Serve them in turn.
+
+They queue up for you: a permission here, a finished review there. herdr-jump lines them up first
+come, first served, tells you how long each one has waited, and takes you to its pane with Enter.
+
+<CardGrid>
+  <Card title="A permission, while you browse">
+    The icon turns solid with a count. <kbd>⌃⌥⌘A</kbd> opens the picker with that agent on top;
+    Enter lands you on its pane, terminal window and tab in front.
+  </Card>
+  <Card title="Done during a meeting">
+    The picker queues finished agents oldest first, each with its wait ("done 25m · since
+    10:40"). Each one leaves the count once you have looked at it.
+  </Card>
+  <Card title="Latest answers first">
+    <kbd>Tab</kbd> sorts newest first: the agent that just finished is on top, blocked ones still
+    first. Tab again sorts by name. The choice is remembered.
+  </Card>
+  <Card title="Sub-sessions, quietly">
+    Helpers an agent started next to it are listed under it, indented. One that is done stays out
+    of the count and silent; one waiting on a permission still calls you.
+  </Card>
+  <Card title="Seen, not reviewed">
+    A finished agent you looked at turns idle. Click its bookmark, or <kbd>Space</kbd>, to keep it
+    "to review" above the idle ones; click again for yellow, then teal, to tell your marks apart.
+  </Card>
+  <Card title="Back and forth">
+    <kbd>⌃⌥⌘I</kbd> brings your terminal forward on the window you used last; pressed again from
+    the terminal, it goes back to the app you came from.
+  </Card>
+</CardGrid>
+
+## Two keys, from any app
+
+| Key | What happens |
+| --- | --- |
+| <kbd>⌃⌥⌘A</kbd> | The agents picker, most urgent first: blocked, done, unknown, idle, working; within a status the oldest change first. Type to filter by title or folder, Enter to jump. |
+| <kbd>⌘1</kbd>…<kbd>⌘9</kbd> in the picker | Jump to an agent that waits for you, blocked or done; the others have no shortcut, so the keys stay on what needs you. |
+| <kbd>⌃⌥⌘I</kbd> | Activates the terminal running Herdr, where it keeps its focused pane; from the terminal, back to the previous app. |
+| <kbd>⌥↑</kbd> <kbd>⌥↓</kbd> in the picker | Move over masters and agents without sub-sessions only; the sub-sessions stay listed and are skipped. |
+| <kbd>⇧↑</kbd> <kbd>⇧↓</kbd> in the picker | Move over the agents that wait for you only, blocked or done, sub-sessions included, past the ninth too. |
+| <kbd>Space</kbd> (filter empty), <kbd>⌘R</kbd> or the bookmark in the picker | Mark any agent to review in pink, then move the mark to yellow, then teal, then clear it: while idle it ranks above the other idle agents; the bookmark stays while it works. |
+| <kbd>Tab</kbd> in the picker | Next sort: FIFO (default), LIFO, then by name. The filter you typed stays. |
+
+Both keys can be changed, see [Configure](#configure).
+
+## Whatever terminal runs Herdr
+
+herdr-jump finds the terminal that runs the Herdr client by itself, climbing from the client's
+process to the app that started it.
+
+| Terminal | A jump brings forward |
+| --- | --- |
+| iTerm2 | the window, tab and session running Herdr |
+| Terminal | the window and tab running Herdr |
+| Ghostty, WezTerm, kitty, Alacritty, Warp, VS Code… | the app, on its last used window |
+
+Herdr inside tmux or over ssh hides its terminal: the keys then bring forward `terminalBundleID`
+(iTerm2 when installed, else Terminal). **Diagnostics**, in the menu, says what was found and why.
+
+## A glance instead of a switch
+
+![The menu bar item: two outlined agents while nothing waits, two solid agents with a count while some wait, outlined with a question mark when Herdr cannot be read](../../../../herdr-jump/docs/menubar.svg "Nothing waiting · two agents waiting · Herdr cannot be read.")
+
+Click the icon for the same list as the picker, as a menu, with **Sort by**, a **Legend** and
+**Diagnostics**: the `herdr`, socket and terminal herdr-jump found, ready to copy.
+
+![The menu bar drop-down with fictional agents: two blocked, two done, an idle one marked to review, then a working agent coordinating a release with its three sub-sessions indented under it, the idle one marked to review, then a working agent still marked to review; each with its status icon and wait, a marked one ending with to review and its bookmark color; then the Sort by, Legend and Diagnostics submenus](../../../../herdr-jump/docs/menu.png)
+
+## Symbols
+
+A filled icon waits for you, an outlined one does not.
+
+| Icon | Colour | Status |
+| --- | --- | --- |
+| Disc with pause bars | orange | `blocked`: waiting on a permission or a question |
+| Disc with a check mark | green | `done`: finished, not seen yet |
+| Ring with `?` | purple | `unknown`: listed, never counted |
+| Empty ring | grey | `idle`, or `done` and already seen |
+| Half-filled ring | blue | `working` |
+
+Waits read `12m`, `1h 5m`, `2d 3h`, with the start time for agents that wait for you
+(`since 09:41`). The queue order comes from Herdr's own change counter, so it is exact.
+
+## Sub-sessions
+
+An agent that starts helpers with `herdr agent start <name>` gives each one a Herdr name; the agent
+itself has none. So in a tab, the named agents are sub-sessions of the only unnamed one; a helper in
+a tab of its own belongs to the only unnamed agent of its workspace whose folder holds its folder.
+When `herdr agent start` times out and the helper comes up unnamed, the only unnamed agent of the
+tab whose pane has no label is the master (session-hub labels the helper's pane); failing that, the
+oldest unnamed agent of the tab is the master when its folder holds the folders of all the others.
+Anything else ambiguous stays top-level.
+
+| What | A sub-session |
+| --- | --- |
+| Picker and menu | right under its master, indented; in the picker on one compact line |
+| Master's row | `+4 sub`, then how many are blocked and done |
+| `done` | quiet: listed, not counted |
+| `blocked` | counted, like any agent |
+
+## One line to install, the same line to update
+
+Requirements: macOS, Herdr <MinHerdr of="herdr-jump" /> or newer in a terminal, and Homebrew if
+[Hammerspoon](https://www.hammerspoon.org) is not installed yet.
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/MrBogomips/herdr-tools/main/herdr-jump/install.sh | sh
+```
+
+The script asks nothing and prints what it does:
+
+- installs Hammerspoon with Homebrew when it is missing;
+- downloads `HerdrJump.spoon` into Hammerspoon's `Spoons` folder (`~/.hammerspoon`, or the folder
+  its `MJConfigFile` setting names), replacing the previous copy;
+- creates `init.lua` when you have none, or appends the HerdrJump lines to yours, with the `herdr`
+  and the Herdr socket your shell uses;
+- reloads Hammerspoon, or starts it.
+
+To see what herdr-jump needs and finds on a Mac, changing nothing:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/MrBogomips/herdr-tools/main/herdr-jump/install.sh | sh -s -- --check
+```
+
+To read the script first, or to install a branch or a release tag:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/MrBogomips/herdr-tools/main/herdr-jump/install.sh -o install.sh
+less install.sh
+sh install.sh --ref <branch-or-tag>
+```
+
+:::note
+macOS asks for **Accessibility** for Hammerspoon (global hotkeys) and, on the first jump,
+**Automation: Hammerspoon → iTerm2** (or **→ Terminal**) to select the Herdr tab.
+:::
+
+**Standalone.** herdr-jump needs only a running Herdr server: no Herdr plugin, from herdr-tools or
+anywhere else, and nothing to change in your config, spaces or tabs. It reads the server with the
+`herdr` command that ships with Herdr (`herdr agent list` and `herdr pane list`, then
+`herdr agent focus` on a jump), so it works with any Herdr setup, plugins or none.
+
+It is not a Herdr plugin itself: it runs in Hammerspoon, outside Herdr, so the plugin marketplace
+does not list it.
+
+## Configure
+
+Set these in Hammerspoon's `init.lua` before `start()`:
+
+```lua
+hs.loadSpoon("HerdrJump")
+spoon.HerdrJump.pollSeconds = 10
+spoon.HerdrJump:bindHotkeys({
+  terminal = { { "ctrl", "alt", "cmd" }, "t" },
+  agents = { { "ctrl", "alt", "cmd" }, "space" },
+})
+spoon.HerdrJump:start()
+```
+
+| Setting | Default | Meaning |
+| --- | --- | --- |
+| `herdrBin` | found | The `herdr` binary; unset, it is looked for in Homebrew, Herdr's installer (`~/.local/bin`), cargo, Nix, MacPorts and mise folders |
+| `socketPath` | `~/.config/herdr/herdr.sock` | The Herdr server socket (`herdr status server` prints yours) |
+| `terminalBundleID` | iTerm2, else Terminal | The terminal to bring forward when no Herdr client shows its own |
+| `pollSeconds` | `5` | How often the agent list is read |
+| `showMenubar` | `true` | Show the menu bar icon and count |
+| `defaultOrder` | `"fifo"` | `"fifo"`, `"lifo"` or `"name"` until you choose one |
+| `groupChildren` | `true` | Sub-sessions under their master; `false` keeps one flat list |
+
+## Good to know
+
+- Only agents in Herdr: agents in plain terminal tabs or in tmux are not listed.
+- With Herdr clients in several terminals, a jump brings forward the first one found.
+- Terminals other than iTerm2 and Terminal come forward as an app: their tab is not selected.
+- The count can lag by up to `pollSeconds`; the picker asks Herdr again when it opens.
+- An agent you named by hand, in a tab with an unnamed agent, is listed as its sub-session.
+
+[Install](/herdr-tools/install/#herdr-jump) · [Full README on GitHub](https://github.com/MrBogomips/herdr-tools/tree/main/herdr-jump)

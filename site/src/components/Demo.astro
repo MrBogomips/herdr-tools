@@ -1,0 +1,97 @@
+---
+// The home page's animated session: a space is renamed "Initech - billing +", takes Initech's
+// colour, joins the head group, then herdr-jump counts a blocked agent. The build renders the end
+// state; demo.js animates it. Every text of the mock is drawn by CSS from data-text attributes:
+// the mock is decorative, and its figure's label says what it shows.
+import { herd, type Space } from "../lib/herd";
+import { presetPalettes } from "../lib/repo";
+
+const DEMO_PALETTES = ["nord", "kanagawa"];
+const NEW_NAME = "Initech - billing +";
+const GLYPHS: Record<string, string> = { blocked: "●", working: "●", done: "●", idle: "○", none: "·" };
+const START = [
+  { label: "~", state: "none" },
+  { label: "LUMON +", state: "blocked" },
+  { label: "ACME - api", state: "working" },
+  { label: "feature-checkout", state: "working", child: true },
+  { label: "ACME - web", state: "working" },
+  { label: "Globex - etl", state: "idle" },
+  { label: "Initech - crm", state: "idle" },
+  { label: "SYS -", state: "none" },
+  { label: "initech-billing", state: "none", focus: true },
+];
+
+const all = presetPalettes();
+const palettes = Object.fromEntries(DEMO_PALETTES.map((name) => [name, all[name]]));
+const palette = palettes[DEMO_PALETTES[0]];
+
+// The end state: renamed, ACME - web blocked, sorted.
+let parent: string | null = null;
+const spaces = START.map((start, index) => {
+  const id = String(index + 1);
+  const label = start.focus ? NEW_NAME : start.label;
+  const state = start.label === "ACME - web" ? "blocked" : start.state;
+  const space: Space & { state: string; focus: boolean } = {
+    id, label, number: index + 1, parent: start.child ? parent : null, state, focus: !!start.focus,
+  };
+  if (!start.child) parent = id;
+  return space;
+});
+const colours = await herd.colourSpaces(spaces, palette, "sticky");
+const order = herd.planOrder(spaces);
+const byId = new Map(spaces.map((space) => [space.id, space]));
+const rows = order.map((id, index) => ({ space: byId.get(id)!, y: index * 24, colour: palette[colours[id]] }));
+const waiting = spaces.filter((space) => space.state === "blocked" || space.state === "done").length;
+const label =
+  "Animated demo: a space is renamed Initech - billing +, takes Initech's colour, moves to the head group, then herdr-jump counts a blocked agent";
+---
+<figure id="demo" class="demo not-content" aria-label={label} data-palettes={JSON.stringify(palettes)} data-start={JSON.stringify(START)}>
+  <div class="term" aria-hidden="true">
+    <div class="term-bar">
+      <span class="title" data-text="herdr"></span>
+      <span class="menubar">
+        <span data-text="Wi‑Fi"></span>
+        <span class="jump" data-jump>
+          <svg viewBox="0 0 18 18" fill="currentColor"><circle cx="12" cy="5.2" r="2.8"/><path d="M 7.4 13.6 A 4.6 4.6 0 0 1 16.6 13.6 Z"/><g class="jump-cut"><circle cx="6.5" cy="6.4" r="4.2"/><path d="M 0 16.5 A 6.5 6.5 0 0 1 13 16.5 Z"/><rect x="3.2" y="6.4" width="6.6" height="10.1"/></g><circle cx="6.5" cy="6.4" r="3.3"/><path d="M 0.9 16.5 A 5.6 5.6 0 0 1 12.1 16.5 Z"/></svg>
+          <b data-count data-text={String(waiting)}></b>
+        </span>
+        <span data-text="Thu 15:42"></span>
+      </span>
+    </div>
+    <div class="term-body">
+      <div class="term-side">
+        <div class="t"><span data-text="spaces"></span><span data-text="⌥⌘2"></span></div>
+        <div class="rows" data-rows style={`height: ${rows.length * 24}px`}>
+          {rows.map(({ space, y, colour }) => (
+            <div class:list={["srow", { child: space.parent, focus: space.focus }]} data-id={space.id} style={`transform: translateY(${y}px); color: ${colour}`}>
+              <span class="dot" data-state={space.state} data-text={GLYPHS[space.state]}></span><span class="bar"></span><span class="name" data-text={space.label}></span>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div class="term-pane">
+        <div class="prompt"><span class="p" data-text="~/git/initech-billing"></span> <span class="a" data-text="❯ _"></span></div>
+        <div class="dialog" data-dialog hidden>
+          <div class="dt" data-text="rename space"></div>
+          <dl>
+            <dt data-text="name"></dt><dd data-name><span></span><span class="caret"></span></dd>
+            <dt data-text="group"></dt><dd class="grp" data-group><span data-g="head" data-text="head +"></span><span data-g="default" data-text="default"></span><span data-g="bottom" data-text="bottom -"></span></dd>
+            <dt data-text="colour"></dt><dd data-colours></dd>
+            <dt data-text="lands"></dt><dd data-lands></dd>
+          </dl>
+        </div>
+        <p class="term-note" data-note data-text="Renamed, recoloured, sorted · herdr-jump counts 2 agents waiting"></p>
+      </div>
+    </div>
+    <div class="term-foot">
+      <span><span data-text="space-herder · "></span><span data-palette data-text={DEMO_PALETTES[0]}></span><span data-text=" · sticky"></span></span>
+      <span data-text="herdr-jump · ⌃⌥⌘A"></span>
+    </div>
+  </div>
+  <button class="demo-pause" type="button" data-pause aria-pressed="false" aria-label="Pause the animation" data-text="❚❚ pause animation" hidden></button>
+</figure>
+
+<script>
+  import "../scripts/herd.js";
+  import "../scripts/demo.js";
+</script>

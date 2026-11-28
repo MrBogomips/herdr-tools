@@ -1,12 +1,15 @@
 /* playground.js: "try it" on the home page. The visitor's space names are sorted and coloured
    by herd.js, Space Herder's own rules, with the palette and assign mode they pick, and the
-   matching config.json is shown ready to copy. */
+   matching config.json is shown ready to copy. Playground.astro renders the first result at
+   build time with the same rules, so the page reads the same before this script runs: keep the
+   markup of row() and drawConfig() in step with it. */
 (function () {
   "use strict";
 
   const host = document.getElementById("playground");
-  if (!host || !window.Herd || !window.PALETTES) return;
+  if (!host || !window.Herd) return;
 
+  const PALETTES = JSON.parse(host.dataset.palettes);
   const MAX_SPACES = 200;
   const DEBOUNCE_MS = 120;
   const GROUP_LABELS = { home: "home", head: "head +", default: "", bottom: "bottom -" };
@@ -24,16 +27,6 @@
   function assignMode() {
     const checked = host.querySelector('input[name="pg-assign"]:checked');
     return checked ? checked.value : "sticky";
-  }
-
-  function fillPalettes() {
-    for (const name of Object.keys(window.PALETTES)) {
-      const option = document.createElement("option");
-      option.value = name;
-      option.textContent = name + " (" + window.PALETTES[name].length + ")";
-      option.selected = name === "catppuccin";
-      palette.appendChild(option);
-    }
   }
 
   function row(space, colour) {
@@ -71,16 +64,9 @@
     const run = ++generation;
     const spaces = window.Herd.parseSpaces(names.value).slice(0, MAX_SPACES);
     const paletteName = palette.value;
-    const colours = window.PALETTES[paletteName];
+    const colours = PALETTES[paletteName];
     const assign = assignMode();
-    let indices;
-    try {
-      indices = await window.Herd.colourSpaces(spaces, colours, assign);
-    } catch (err) {
-      // crypto.subtle exists only on HTTPS and localhost pages.
-      counter.textContent = "colours need the page over HTTPS";
-      return;
-    }
+    const indices = await window.Herd.colourSpaces(spaces, colours, assign);
     if (run !== generation) return; // a newer edit is already drawing
     const byId = new Map(spaces.map((space) => [space.id, space]));
     rows.textContent = "";
@@ -96,9 +82,9 @@
     timer = setTimeout(update, DEBOUNCE_MS);
   }
 
-  fillPalettes();
   names.addEventListener("input", schedule);
   palette.addEventListener("change", update);
   host.querySelectorAll('input[name="pg-assign"]').forEach((input) => input.addEventListener("change", update));
-  update();
+  // The build drew the default names; draw again only if the browser restored other values.
+  if (names.value !== names.defaultValue || !palette.options[palette.selectedIndex].defaultSelected || assignMode() !== "sticky") update();
 })();

@@ -1,0 +1,92 @@
+---
+title: Installare i plugin di herdr-tools
+description: "Installa, aggiorna, fissa a una versione o rimuovi i plugin di herdr-tools per Herdr con un comando ciascuno, e herdr-jump per macOS con una riga."
+---
+
+import Version from '../../../components/Version.astro';
+import MinHerdr from '../../../components/MinHerdr.astro';
+import { Code } from '@astrojs/starlight/components';
+import { version } from '../../../lib/repo';
+
+Un comando per plugin. Ogni plugin vive nella sua cartella, con il suo manifest, il codice e i test,
+e si installa da solo. Nessuno strumento ha bisogno di un altro: prendi solo quelli che ti servono.
+
+## Requisiti
+
+|  | Plugin (auto-tab-name, Space Herder) | herdr-jump |
+| --- | --- | --- |
+| Sistema | macOS o Linux | macOS |
+| [Herdr](https://herdr.dev) | <MinHerdr /> o successivo | <MinHerdr of="herdr-jump" /> o successivo, sullo stesso Mac |
+| Altri herdr-tools | nessuno: ogni plugin funziona da solo | nessuno: legge solo il server di Herdr, con o senza plugin |
+| Gira su | `python3` 3.9 o successivo, solo libreria standard | [Hammerspoon](https://www.hammerspoon.org) |
+| Shell | nessuna; l'integrazione facoltativa di auto-tab-name copre zsh, bash e fish | nessuna; l'installer gira in `sh` |
+| Terminale | qualsiasi; i colori di Space Herder richiedono il truecolor, i tasti `alt` di auto-tab-name il tasto Opzione come Alt | qualsiasi: iTerm2 e Terminale ricevono la scheda esatta, gli altri vengono in primo piano come app |
+| Inoltre | nient'altro da installare | Homebrew solo per installare Hammerspoon; i permessi di Accessibilità e Automazione |
+
+A proposito di `python3`:
+
+- Herdr esegue il primo `python3` che trova nel `PATH` con cui è partito il suo server, dalla 3.9
+  all'ultima. Su macOS `/usr/bin/python3` funziona una volta installati i Command Line Tools
+  (`xcode-select --install`); va bene anche il Python di Homebrew o di python.org.
+- Il server tiene quel `PATH` finché non riparte: dopo aver installato Python, esegui
+  `herdr server stop` (chiude i programmi aperti nei suoi pannelli) e avvia di nuovo `herdr`.
+
+Non sono supportati Windows e, per herdr-jump, un client di Herdr dentro tmux o via ssh, il cui
+terminale non si può vedere.
+[`install.sh --check`](/herdr-tools/herdr-jump/#one-line-to-install-the-same-line-to-update) (pagina
+in inglese) dice che cosa ha e che cosa manca a un Mac per herdr-jump.
+
+## Plugin
+
+| Plugin | Versione | Installazione |
+| --- | --- | --- |
+| [Space Herder](/herdr-tools/it/space-herder/) | <Version of="space-herder" /> | `herdr plugin install MrBogomips/herdr-tools/space-herder` |
+| [auto-tab-name](/herdr-tools/it/auto-tab-name/) | <Version of="auto-tab-name" /> | `herdr plugin install MrBogomips/herdr-tools/auto-tab-name` |
+
+```sh
+herdr plugin install MrBogomips/herdr-tools/<plugin>   # un plugin
+herdr plugin update                                    # aggiorna i plugin installati
+herdr plugin uninstall mrbogomips.<plugin>             # ne rimuove uno
+```
+
+Prima di installare, Herdr mostra il manifest e i comandi che eseguirà. I plugin sono codice
+normale che gira con il tuo utente: leggili prima. La pagina di ogni plugin spiega i tasti e il suo
+`config.json`, che sta in `herdr plugin config-dir <id del plugin>`.
+
+I plugin compaiono anche nel [marketplace dei plugin di Herdr](https://herdr.dev/plugins).
+
+## herdr-jump
+
+È uno Spoon di Hammerspoon, non un plugin di Herdr, quindi `herdr plugin install` non se ne occupa.
+Gli basta un server di Herdr in esecuzione: nessun plugin, niente da configurare dentro Herdr. Una
+riga lo installa, e la stessa riga lo aggiorna (oggi alla v<Version of="herdr-jump" />):
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/MrBogomips/herdr-tools/main/herdr-jump/install.sh | sh
+```
+
+Leggi [che cosa fa l'installer](/herdr-tools/herdr-jump/#one-line-to-install-the-same-line-to-update)
+(in inglese) e come leggerlo prima di eseguirlo.
+
+## Versioni
+
+`herdr plugin update` segue `main`, che riceve solo modifiche verificate. Ogni release ha anche un
+tag `<plugin>-vX.Y.Z`; per restare su una, fissala:
+
+<Code lang="sh" code={`herdr plugin install MrBogomips/herdr-tools/auto-tab-name --ref auto-tab-name-v${version("auto-tab-name")}`} />
+
+Le note di rilascio sono nella [pagina dei tag](https://github.com/MrBogomips/herdr-tools/tags).
+
+## Sviluppo
+
+```sh
+git clone https://github.com/MrBogomips/herdr-tools
+herdr plugin link "$PWD/herdr-tools/space-herder"   # usa la tua copia di lavoro
+cd herdr-tools/space-herder && /usr/bin/python3 -m unittest -v
+```
+
+Il codice resta compatibile con Python 3.9 e la libreria standard. La CI esegue i test di ogni
+plugin su macOS con il Python di sistema e con Python 3.13 e 3.14, e su Ubuntu. Issue e pull request
+sono benvenute su [GitHub](https://github.com/MrBogomips/herdr-tools).
+
+Plugin della comunità per [Herdr](https://herdr.dev), non affiliati al progetto Herdr.
