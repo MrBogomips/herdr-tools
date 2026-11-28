@@ -76,12 +76,12 @@ export const STRINGS: Record<Lang, Strings> = {
   it: {
     demo: {
       label:
-        "Demo animata: uno spazio viene rinominato Initech - billing +, prende il colore di Initech, sale nel gruppo di testa, poi herdr-jump conta un agente bloccato",
+        "Demo animata: uno spazio viene rinominato in Initech - billing +, prende il colore di Initech, sale nel gruppo di testa e poi herdr-jump conta un agente bloccato",
       clock: "gio 15:42",
       notes: {
-        start: "Un nuovo spazio, con il nome della sua cartella, finisce in fondo.",
+        start: "Un nuovo spazio finisce in fondo con il nome della cartella.",
         typing: "Rinominalo: mentre scrivi, il colore segue il cliente.",
-        enter: "Invio: \" +\" lo fissa nel gruppo di testa, accanto al colore del suo cliente.",
+        enter: "Invio: \" +\" lo fissa nel gruppo di testa, accanto al colore del cliente.",
         blocked: "Un agente ha bisogno di te: herdr-jump lo conta. ⌃⌥⌘A ti ci porta.",
         end: "Rinominato, ricolorato, ordinato · herdr-jump conta 2 agenti in attesa",
       },
@@ -92,22 +92,22 @@ export const STRINGS: Record<Lang, Strings> = {
     },
     playground: {
       names: "I tuoi spazi, uno per riga",
-      hintIndent: "Rientra una riga per farne una worktree dello spazio sopra. Chiudi un nome con",
+      hintIndent: "Indenta una riga per farne una worktree dello spazio sopra. Termina un nome con",
       hintTop: "per tenerlo in cima, o con",
       hintBottom: "per parcheggiarlo in fondo.",
       palette: "palette",
       assign: "assegnazione",
-      sticky: "tiene separati i clienti: uno nuovo prende il colore meno usato.",
-      hash: "dà a un cliente lo stesso colore su ogni macchina, senza salvare nulla.",
+      sticky: "tiene separati i clienti: ogni nuovo cliente prende il colore meno usato.",
+      hash: "assegna a ogni cliente lo stesso colore su tutte le macchine, senza salvare nulla.",
       terminal: "barra laterale, dopo Space Herder",
       counter: "{spaces} spazi · {customers} clienti",
-      swatches: "Colori della palette; quelli contornati sono in uso",
+      swatches: "Colori della palette; quelli con il bordo sono in uso",
       inUse: "in uso",
     },
     tabNames: {
       before: "prima",
       after: "dopo",
-      caption: "Prima: schede chiamate 1, 2, 3. Dopo: ognuna dice dove lavora il suo pannello, compreso il branch della worktree.",
+      caption: "Prima: schede numerate 1, 2, 3. Dopo: ognuna indica dove lavora il pannello, compreso il branch della worktree.",
     },
     palettes: { colours: "colori" },
   },

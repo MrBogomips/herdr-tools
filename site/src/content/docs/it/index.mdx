@@ -1,21 +1,24 @@
 ---
-title: "herdr-tools: plugin per gli spazi di Herdr"
-description: "Plugin per il multiplexer Herdr: una barra degli spazi che si ordina da sola e colora ogni cliente, schede che si danno un nome, agenti in attesa a un tasto."
+title: "herdr-tools: spazi, schede e agenti per Herdr"
+description: "Strumenti per il multiplexer di terminale Herdr: barra che ordina e colora gli spazi per cliente, schede con nome automatico e agenti in attesa a un tasto."
 template: splash
 hero:
   title: Trenta spazi. Un solo gregge.
-  tagline: Una barra laterale che si ordina da sola, un colore per ogni cliente, schede che si danno un nome da sole e ogni agente in attesa a portata di tasto. Ogni strumento si installa e funziona da solo; prendi solo quelli che ti servono.
+  tagline: Una barra laterale che si ordina da sola, un colore per ogni cliente, schede che si rinominano in automatico e ogni agente in attesa a portata di tasto. Ogni strumento è indipendente: installa solo quelli che ti servono.
   actions:
     - text: Installa in un minuto
       link: /herdr-tools/it/install/
       icon: right-arrow
-    - text: Prova nel browser (in inglese)
-      link: /herdr-tools/#try-it-in-your-browser
+    - text: Provalo nel browser
+      link: "#provalo-nel-browser"
       variant: minimal
 ---
 
 import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
+import Demo from '../../../components/Demo.astro';
+import Playground from '../../../components/Playground.astro';
 import MinHerdr from '../../../components/MinHerdr.astro';
+import PaletteCount from '../../../components/PaletteCount.astro';
 import { presetPalettes } from '../../../lib/repo';
 
 ```sh
@@ -23,67 +26,88 @@ herdr plugin install MrBogomips/herdr-tools/space-herder
 ```
 
 **Herdr** <MinHerdr /> o successivo · **3** strumenti · **Python**, solo libreria standard · licenza **MIT**.
-Non conosci Herdr? È un multiplexer di terminale per gli agenti di programmazione:
-[herdr.dev](https://herdr.dev).
+Herdr è un multiplexer di terminale per agenti di programmazione ([herdr.dev](https://herdr.dev)).
+
+<Demo lang="it" />
 
 ## Che cosa ottieni
 
-Le pagine dei singoli strumenti sono in inglese.
-
 <CardGrid>
-  <LinkCard title="Una barra che si ordina da sola" description="~ per primo, + in cima, - in fondo, i nomi in ordine. Con un tasto, o da sola." href="/herdr-tools/it/space-herder/" />
-  <LinkCard title="Un colore per cliente" description={`Ogni spazio di ACME in blu, worktree comprese. ${Object.keys(presetPalettes()).length} palette, da Catppuccin a Nord.`} href="/herdr-tools/it/space-herder/" />
-  <LinkCard title="Finestre di dialogo che mostrano il risultato" description="Vedi il gruppo, la posizione e il colore mentre scrivi, prima di premere Invio." href="/herdr-tools/it/space-herder/" />
-  <LinkCard title="Schede che si danno un nome" description="Cartella, repository o branch, e seguono i tuoi agenti dentro le worktree." href="/herdr-tools/it/auto-tab-name/" />
-  <LinkCard title="Gli agenti, a un tasto" description="Prima quelli bloccati, poi chi aspetta da più tempo, da qualsiasi app di macOS, con un contatore nella barra dei menu." href="/herdr-tools/it/herdr-jump/" />
+  <LinkCard title="Una barra che si ordina da sola" description="~ per primo, + in cima, - in fondo e i nomi in ordine. Con una scorciatoia o in automatico." href="/herdr-tools/it/space-herder/#una-barra-che-si-ordina-da-sola" />
+  <LinkCard title="Un colore per cliente" description={`Ogni spazio di ACME in blu, worktree comprese. ${Object.keys(presetPalettes()).length} palette, da Catppuccin a Nord.`} href="/herdr-tools/it/space-herder/#un-colore-per-cliente" />
+  <LinkCard title="Finestre che mostrano il risultato" description="Vedi il gruppo, la posizione e il colore mentre scrivi, prima di premere Invio." href="/herdr-tools/it/space-herder/#finestre-che-mostrano-il-risultato" />
+  <LinkCard title="Schede che si rinominano da sole" description="Prendono il nome dalla cartella, dal repository o dal branch e seguono i tuoi agenti nelle worktree." href="/herdr-tools/it/auto-tab-name/" />
+  <LinkCard title="Gli agenti a un tasto" description="Li raggiungi da qualsiasi app di macOS: prima i bloccati, poi chi aspetta da più tempo, con un contatore nella barra dei menu." href="/herdr-tools/it/herdr-jump/" />
 </CardGrid>
+
+## Provalo nel browser
+
+Incolla o scrivi i nomi reali dei tuoi spazi e guardali ordinarsi. Il playground applica nel
+browser le regole di ordinamento e colore di Space Herder (riscritte in JavaScript e verificate
+rispetto al plugin a ogni push). Scegli una delle <PaletteCount /> palette e copia la configurazione
+che riproduce quella barra.
+
+<Playground lang="it" />
 
 ## Tre suffissi, niente trascinamenti
 
-Chiama gli spazi `CLIENTE - progetto`, segna con ` +` quelli che vuoi sempre in cima e con ` -` il
-parcheggio. Al resto pensa Space Herder.
+Chiama gli spazi `CLIENTE - progetto`, segna con ` +` quelli che vuoi sempre in cima e con ` -`
+quelli da tenere in fondo. Al resto pensa Space Herder.
 
 | Nome | Dove va |
 | --- | --- |
 | `~` | Home, sempre per primo. |
-| `LUMON +` | Il gruppo di testa, sempre in cima. |
-| `ACME - api` | Un colore per cliente, spazi affiancati, le worktree subito sotto il loro spazio. |
-| `SYS -` | Il gruppo di fondo, fuori dai piedi. |
+| `LUMON +` | Nel gruppo di testa, sempre in cima. |
+| `ACME - api` | Raggruppato per cliente in un solo colore, con le worktree subito sotto lo spazio che le contiene. |
+| `SYS -` | Nel gruppo di fondo, fuori dai piedi. |
 
-![La barra degli spazi da vicino: ~ per primo, Initech - billing + e LUMON + nel gruppo di testa, ACME - api con la sua worktree feature-checkout e ACME - web in blu, Globex - etl, Initech - crm in malva, SYS - in fondo](../../../../../space-herder/docs/sidebar.png "La barra vera: palette Catppuccin, colori sticky.")
+![La barra degli spazi da vicino: ~ per primo, Initech - billing + e LUMON + nel gruppo di testa, ACME - api con la sua worktree feature-checkout e ACME - web in blu, Globex - etl, Initech - crm in malva e SYS - in fondo](../../../../../space-herder/docs/sidebar.png "La barra reale: palette Catppuccin, colori sticky.")
+
+## Vedi dove finisce prima di premere Invio
+
+Le finestre per creare o rinominare uno spazio mostrano un'anteprima della barra mentre scrivi: il
+gruppo determinato dal suffisso, la posizione dello spazio e il colore del cliente. Scegli un altro
+colore e tutti gli spazi di quel cliente si aggiornano.
+[Scopri di più sulle finestre](/herdr-tools/it/space-herder/#finestre-che-mostrano-il-risultato).
+
+![La finestra di creazione spazio di Space Herder sopra un layout di Herdr: cartella ~/git/initech-crm, il nome Initech - billing che diventa Initech - billing + nel gruppo di testa, il malva selezionato nella riga dei colori e l'anteprima della barra con Initech - billing + in cima ed entrambi gli spazi di Initech in malva](../../../../../space-herder/docs/new-space.png "Cartella, nome, gruppo, colore, Invio.")
 
 ## Ogni agente in attesa, a un tasto
 
-Con cinque agenti al lavoro si mettono in coda: un permesso qui, una revisione finita là.
-herdr-jump, un companion per macOS, li mette in fila in ordine di arrivo, dice da quanto aspetta
-ciascuno e con Invio ti porta al suo pannello, da qualunque app. Gli basta un Herdr in esecuzione:
-nessun plugin, niente da configurare dentro Herdr.
+Quando hai cinque agenti al lavoro, finiscono presto in coda ad aspettarti: una richiesta di permesso
+qui, una revisione terminata là. herdr-jump, uno strumento complementare per macOS, li elenca
+partendo da chi attende da più tempo, mostra l'attesa di ciascuno e con Invio ti porta dritto al suo
+pannello, da qualunque app. Gli basta che Herdr sia in esecuzione: nessun plugin e nessuna
+configurazione in Herdr.
 
 - <kbd>⌃⌥⌘A</kbd> apre l'elenco degli agenti.
-- <kbd>⌃⌥⌘I</kbd> porta in primo piano il terminale, e ti riporta indietro.
+- <kbd>⌃⌥⌘I</kbd> porta in primo piano il terminale e ti riporta indietro.
+
+![L'elenco di herdr-jump: in cima gli agenti bloccati con l'icona arancione di pausa, poi quelli che hanno finito con il segno di spunta verde, ciascuno con il tempo di attesa, infine gli agenti inattivi e quelli al lavoro](../../../../../herdr-jump/docs/picker.png "Prima i bloccati, poi chi ha finito: in testa chi aspetta da più tempo.")
+
+[Scopri herdr-jump](/herdr-tools/it/herdr-jump/).
 
 ## Script brevi, da leggere prima di eseguirli
 
 <CardGrid>
-  <Card title="Ognuno sta in piedi da solo">
-    Nessuno strumento ha bisogno di un altro. I plugin usano solo la libreria standard di Python,
-    dalla 3.9 (il Python di sistema di macOS, con i Command Line Tools) all'ultima; a herdr-jump
+  <Card title="Ognuno è indipendente">
+    Nessuno strumento dipende da un altro. I plugin usano solo la libreria standard di Python, dalla
+    3.9 (il Python di sistema di macOS, con i Command Line Tools) all'ultima versione; a herdr-jump
     basta il server di Herdr.
   </Card>
-  <Card title="Prima leggilo">
-    Herdr mostra il manifest e i comandi prima di installare. Il codice è Python semplice: niente
-    build, niente dipendenze.
+  <Card title="Leggilo prima">
+    Prima dell'installazione, Herdr mostra il manifest e i comandi. Il codice è scritto in semplice
+    Python, senza build né dipendenze.
   </Card>
   <Card title="Verificato a ogni push">
-    La CI esegue i test di ogni plugin su macOS con il Python di sistema e con Python 3.13 e 3.14,
-    e su Ubuntu.
+    La CI esegue i test di ogni plugin su Ubuntu e su macOS, con il Python di sistema, Python 3.13 e
+    Python 3.14.
   </Card>
 </CardGrid>
 
 ## Metti ordine nel tuo gregge
 
-Scegli gli strumenti che vuoi: ognuno si installa, si aggiorna e si disinstalla da solo, e nessuno
-ha bisogno degli altri.
+Scegli gli strumenti che vuoi: ognuno si installa, si aggiorna e si disinstalla per conto suo.
 
 ```sh
 herdr plugin install MrBogomips/herdr-tools/space-herder
@@ -91,8 +115,8 @@ herdr plugin install MrBogomips/herdr-tools/auto-tab-name
 curl -fsSL https://raw.githubusercontent.com/MrBogomips/herdr-tools/main/herdr-jump/install.sh | sh
 ```
 
-La [guida all'installazione](/herdr-tools/it/install/) spiega requisiti, aggiornamenti, come fissare
-una release e come lavorare sul codice.
+La [guida all'installazione](/herdr-tools/it/install/) illustra requisiti, aggiornamenti, come
+fissare una release e come lavorare sul codice.
 
 Plugin della comunità per [Herdr](https://herdr.dev), non affiliati al progetto Herdr. I nomi dei
 clienti su questo sito (ACME, Globex, Initech, Lumon) sono di fantasia.

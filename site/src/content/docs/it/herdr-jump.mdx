@@ -1,0 +1,221 @@
+---
+title: "herdr-jump: gli agenti in attesa, a un tasto"
+description: "herdr-jump, uno Spoon di Hammerspoon per macOS: elenca con un tasto gli agenti di Herdr (prima i bloccati) e conta nella barra dei menu quelli in attesa."
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+import Version from '../../../components/Version.astro';
+import MinHerdr from '../../../components/MinHerdr.astro';
+
+Utility per macOS · v<Version of="herdr-jump" /> · Hammerspoon · Herdr <MinHerdr of="herdr-jump" /> o successivo · qualsiasi terminale · nessun plugin richiesto
+
+Raggiungi gli agenti di Herdr da qualsiasi app su macOS con una sola scorciatoia. Un tasto richiama
+il terminale, un altro ti porta all'agente che ha bisogno di te, mentre un'icona nella barra dei
+menu conta quanti sono in attesa. Basta un server di Herdr in esecuzione: nessun plugin e niente
+da configurare in Herdr. Leggi [che cosa fa l'installer](#una-riga-per-installare-la-stessa-per-aggiornare)
+oppure parti dai [casi d'uso](#cinque-agenti-uno-alla-volta).
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/MrBogomips/herdr-tools/main/herdr-jump/install.sh | sh
+```
+
+![L'elenco degli agenti: in cima due agenti bloccati con l'icona arancione di pausa e le scorciatoie ⌘1 e ⌘2, poi due agenti finiti con il segno di spunta verde, ⌘3 e ⌘4, ciascuno con un segnalibro vuoto dopo il titolo. Segue un agente inattivo con un segnalibro rosa, da rivedere dalle 12:37, poi un agente al lavoro che coordina una release, con un segnalibro vuoto e tre sottosessioni rientrate su righe compatte subito sotto: una finita con ⌘5, una inattiva con un segnalibro giallo e una al lavoro. Più sotto, un altro agente al lavoro con un segnalibro verde acqua. Una riga in fondo spiega le icone, i tre colori dei segnalibri, l'ordinamento attivo e i tasti freccia.](../../../../../herdr-jump/docs/picker.png "L'elenco (⌃⌥⌘A, da qualsiasi app): prima i bloccati, poi i finiti, dal più vecchio in ciascun gruppo e ognuno con la propria scorciatoia ⌘; poi gli agenti da rivedere (segnalibro rosa, giallo o verde acqua), con le sottosessioni sotto il rispettivo master. Tab ordina dal più recente o per nome.")
+
+## Cinque agenti, uno alla volta
+
+Quando hai più agenti al lavoro, finiscono presto in coda in attesa di te: una richiesta di permesso
+qui, una revisione finita là. herdr-jump li dispone in ordine di arrivo, mostra da quanto aspetta
+ciascuno e ti porta al pannello dell'agente premendo Invio.
+
+<CardGrid>
+  <Card title="Un permesso mentre navighi">
+    L'icona nella barra dei menu diventa piena e mostra un contatore. Premi <kbd>⌃⌥⌘A</kbd> per
+    aprire l'elenco con quell'agente in cima, poi Invio per saltare al suo pannello, portando in
+    primo piano finestra e scheda del terminale.
+  </Card>
+  <Card title="Finito durante una riunione">
+    L'elenco mette in coda gli agenti finiti dal più vecchio, con il tempo di attesa di ciascuno
+    ("done 25m · since 10:40"). Appena guardi un agente, esce dal conteggio.
+  </Card>
+  <Card title="Prima le risposte più recenti">
+    Premi <kbd>Tab</kbd> per ordinare dal più recente: gli agenti bloccati restano in cima, seguiti
+    da quello che ha finito per ultimo. Premi di nuovo Tab per ordinare per nome. herdr-jump ricorda
+    la scelta.
+  </Card>
+  <Card title="Sottosessioni silenziose">
+    Gli aiutanti avviati da un agente compaiono rientrati subito sotto. Quelli finiti restano
+    silenziosi e fuori dal conteggio; un aiutante in attesa di un permesso ti avvisa comunque.
+  </Card>
+  <Card title="Visto, non rivisto">
+    Un agente finito che hai già guardato diventa inattivo. Fai clic sul suo segnalibro, o premi
+    <kbd>Space</kbd>, per tenerlo "da rivedere" sopra gli altri agenti inattivi; un altro clic
+    cambia il colore in giallo e poi in verde acqua, per distinguere i segnalibri.
+  </Card>
+  <Card title="Avanti e indietro">
+    <kbd>⌃⌥⌘I</kbd> porta in primo piano il terminale, sulla finestra che hai usato per ultima;
+    premuto di nuovo dal terminale, ti riporta all'app precedente.
+  </Card>
+</CardGrid>
+
+## Due tasti, da qualsiasi app
+
+| Tasto | Che cosa succede |
+| --- | --- |
+| <kbd>⌃⌥⌘A</kbd> | Apre l'elenco degli agenti in ordine di urgenza: bloccati, finiti, sconosciuti, inattivi, al lavoro; in ogni stato compare prima il cambiamento più vecchio. Digita per filtrare in base a titolo o cartella, poi premi Invio per saltare. |
+| <kbd>⌘1</kbd>…<kbd>⌘9</kbd> nell'elenco | Salta a un agente in attesa (bloccato o finito). Gli altri agenti non hanno scorciatoia, così questi tasti restano riservati a chi ha bisogno di te. |
+| <kbd>⌃⌥⌘I</kbd> | Porta in primo piano il terminale in cui gira Herdr, sul pannello attivo. Premuto dal terminale, torna all'app precedente. |
+| <kbd>⌥↑</kbd> <kbd>⌥↓</kbd> nell'elenco | Scorre solo i master e gli agenti senza sottosessioni; le sottosessioni restano visibili, senza essere selezionate. |
+| <kbd>⇧↑</kbd> <kbd>⇧↓</kbd> nell'elenco | Scorre solo gli agenti in attesa (bloccati o finiti), sottosessioni comprese e anche oltre il nono. |
+| <kbd>Space</kbd> (filtro vuoto), <kbd>⌘R</kbd> o il segnalibro nell'elenco | Segna un agente "da rivedere" in rosa; ripetendo l'azione il segnalibro passa al giallo, poi al verde acqua e infine scompare. Quando l'agente è inattivo, resta sopra gli altri inattivi; il segnalibro rimane anche mentre lavora. |
+| <kbd>Tab</kbd> nell'elenco | Cambia l'ordinamento in sequenza: FIFO (default), LIFO e per nome. Il filtro digitato rimane. |
+
+Puoi cambiare entrambe le scorciatoie globali: vedi [Configurazione](#configurazione).
+
+## Qualunque terminale usi per Herdr
+
+herdr-jump individua da solo il terminale in cui gira il client di Herdr, risalendo dal processo del
+client all'app che l'ha avviato.
+
+| Terminale | Che cosa porta in primo piano un salto |
+| --- | --- |
+| iTerm2 | La finestra, la scheda e la sessione in cui gira Herdr |
+| Terminale | La finestra e la scheda in cui gira Herdr |
+| Ghostty, WezTerm, kitty, Alacritty, Warp, VS Code… | L'app, sulla finestra usata per ultima |
+
+Se esegui Herdr in tmux o via ssh, il terminale che lo ospita non è visibile: in quel caso le
+scorciatoie portano in primo piano il terminale indicato in `terminalBundleID` (iTerm2 se è
+installato, altrimenti Terminale). La voce **Diagnostics** del menu mostra che cosa ha individuato
+herdr-jump e perché.
+
+## Uno sguardo invece di un cambio di app
+
+![L'icona nella barra dei menu nei tre stati: due agenti vuoti quando nessuno aspetta, due agenti pieni con un contatore quando qualcuno aspetta, vuota con un punto interrogativo quando Herdr non è leggibile](../../../../../herdr-jump/docs/menubar.svg "Nessuno in attesa · due agenti in attesa · Herdr non leggibile.")
+
+Fai clic sull'icona nella barra dei menu per aprire lo stesso elenco a tendina, completo di
+**Sort by**, **Legend** e **Diagnostics** (che mostra il binario `herdr`, il socket e il terminale
+individuati da herdr-jump, pronti da copiare).
+
+![Il menu a tendina della barra dei menu con agenti di fantasia: due bloccati, due finiti e uno inattivo segnato da rivedere; un agente al lavoro che coordina una release, con tre sottosessioni rientrate subito sotto (tra cui una inattiva segnata da rivedere) e un altro agente al lavoro ancora segnato da rivedere. Ogni voce mostra l'icona di stato e il tempo di attesa, mentre gli agenti segnati terminano con to review e il colore del segnalibro. In fondo ci sono i sottomenu Sort by, Legend e Diagnostics.](../../../../../herdr-jump/docs/menu.png)
+
+## Simboli
+
+Un'icona piena indica un agente che aspetta te; un'icona vuota, uno che non ti aspetta.
+
+| Icona | Colore | Stato |
+| --- | --- | --- |
+| Disco con le barre di pausa | Arancione | `blocked`: in attesa di un permesso o di una risposta |
+| Disco con il segno di spunta | Verde | `done`: finito, non ancora visto |
+| Anello con `?` | Viola | `unknown`: elencato, mai contato |
+| Anello vuoto | Grigio | `idle`, oppure `done` e già visto |
+| Anello pieno a metà | Blu | `working` |
+
+I tempi di attesa compaiono nel formato `12m`, `1h 5m` o `2d 3h`, con l'ora di inizio per gli agenti
+in attesa (`since 09:41`). L'ordine della coda deriva dal contatore delle modifiche di Herdr, quindi
+è esatto.
+
+## Sottosessioni
+
+Quando un agente avvia degli aiutanti con `herdr agent start <name>`, ogni aiutante riceve un nome
+in Herdr, mentre l'agente stesso non ne ha. herdr-jump associa le sottosessioni al rispettivo master
+seguendo queste regole:
+
+- Nella stessa scheda, gli agenti con un nome appartengono all'unico agente senza nome di quella
+  scheda.
+- In una scheda a parte, un aiutante appartiene all'unico agente senza nome dello stesso workspace
+  la cui cartella contiene quella dell'aiutante.
+- Se `herdr agent start` va in timeout e l'aiutante parte senza nome, il master è l'unico agente
+  senza nome della scheda il cui pannello non ha etichetta (session-hub etichetta il pannello
+  dell'aiutante); in caso contrario, il master è l'agente senza nome più vecchio della scheda, purché
+  la sua cartella contenga quelle di tutti gli altri.
+- In tutti gli altri casi ambigui l'agente resta al primo livello.
+
+| Dove | Comportamento |
+| --- | --- |
+| Elenco e menu | Rientrata subito sotto il master (su una sola riga compatta nell'elenco) |
+| Riga del master | Mostra `+4 sub`, seguito dal numero di sottosessioni bloccate e finite |
+| `done` | Silenziosa: elencata ma non contata |
+| `blocked` | Contata, come qualsiasi altro agente |
+
+## Una riga per installare, la stessa per aggiornare
+
+Requisiti: macOS, Herdr <MinHerdr of="herdr-jump" /> o successivo in un terminale e Homebrew se
+[Hammerspoon](https://www.hammerspoon.org) non è ancora installato.
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/MrBogomips/herdr-tools/main/herdr-jump/install.sh | sh
+```
+
+Lo script non chiede conferme e mostra ogni passaggio:
+
+- installa Hammerspoon con Homebrew se non è già presente;
+- scarica `HerdrJump.spoon` nella cartella `Spoons` di Hammerspoon (in `~/.hammerspoon` o nella
+  cartella indicata da `MJConfigFile`), sostituendo la copia precedente;
+- crea `init.lua` se non esiste, oppure aggiunge la configurazione di HerdrJump al file esistente,
+  con il binario `herdr` e il socket di Herdr della shell;
+- avvia Hammerspoon o lo ricarica se è già in esecuzione.
+
+Per verificare che cosa serve a herdr-jump e che cosa individua sul Mac, senza modificare nulla:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/MrBogomips/herdr-tools/main/herdr-jump/install.sh | sh -s -- --check
+```
+
+Per leggere lo script prima di eseguirlo, oppure per installare da un branch o da un tag di release:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/MrBogomips/herdr-tools/main/herdr-jump/install.sh -o install.sh
+less install.sh
+sh install.sh --ref <branch-or-tag>
+```
+
+:::note
+macOS chiede il permesso di **Accessibilità** per Hammerspoon (per le scorciatoie globali) e, al
+primo salto, **Automazione: Hammerspoon → iTerm2** (o **→ Terminale**) per selezionare la scheda di
+Herdr.
+:::
+
+herdr-jump è autonomo e richiede solo un server di Herdr in esecuzione: non servono plugin (né di
+herdr-tools né di altri) né modifiche alla configurazione, agli spazi o alle schede. Interroga il
+server tramite il comando `herdr` fornito con Herdr (`herdr agent list` e `herdr pane list`, poi
+`herdr agent focus` quando salti), quindi funziona con qualsiasi configurazione, con o senza plugin.
+
+Poiché gira in Hammerspoon, fuori da Herdr e non come suo plugin, non compare nel marketplace dei
+plugin.
+
+## Configurazione
+
+Imposta queste opzioni nel file `init.lua` di Hammerspoon prima di chiamare `start()`:
+
+```lua
+hs.loadSpoon("HerdrJump")
+spoon.HerdrJump.pollSeconds = 10
+spoon.HerdrJump:bindHotkeys({
+  terminal = { { "ctrl", "alt", "cmd" }, "t" },
+  agents = { { "ctrl", "alt", "cmd" }, "space" },
+})
+spoon.HerdrJump:start()
+```
+
+| Impostazione | Default | Significato |
+| --- | --- | --- |
+| `herdrBin` | rilevato automaticamente | Il percorso del binario `herdr`. Se non è impostato, herdr-jump lo cerca nelle cartelle di Homebrew, dell'installer di Herdr (`~/.local/bin`), di cargo, Nix, MacPorts e mise. |
+| `socketPath` | `~/.config/herdr/herdr.sock` | Il percorso del socket del server di Herdr (`herdr status server` stampa quello in uso). |
+| `terminalBundleID` | iTerm2, altrimenti Terminale | Il terminale da portare in primo piano quando un client di Herdr non rende visibile il proprio. |
+| `pollSeconds` | `5` | Ogni quanti secondi herdr-jump legge l'elenco degli agenti. |
+| `showMenubar` | `true` | Indica se mostrare l'icona e il contatore nella barra dei menu. |
+| `defaultOrder` | `"fifo"` | L'ordinamento iniziale (`"fifo"`, `"lifo"` o `"name"`), usato finché non ne scegli un altro. |
+| `groupChildren` | `true` | Raggruppa le sottosessioni sotto il rispettivo master; con `false` ottieni un elenco piatto. |
+
+## Buono a sapersi
+
+- L'elenco include solo gli agenti che girano in Herdr, non quelli in normali schede del terminale o
+  in tmux.
+- Se i client di Herdr girano in più terminali, un salto porta in primo piano il primo individuato.
+- Con terminali diversi da iTerm2 e Terminale, il salto porta in primo piano l'app senza selezionare
+  una scheda specifica.
+- Il contatore nella barra dei menu può avere un ritardo fino a `pollSeconds` secondi; l'elenco
+  interroga di nuovo Herdr ogni volta che lo apri.
+- Un agente a cui assegni un nome manualmente, in una scheda che ospita anche un agente senza nome,
+  compare come sua sottosessione.
+
+[Installazione](/herdr-tools/it/install/#herdr-jump) · [README completo su GitHub](https://github.com/MrBogomips/herdr-tools/tree/main/herdr-jump)
