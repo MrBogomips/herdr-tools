@@ -22,9 +22,8 @@ pnpm preview                # http://localhost:4321/herdr-tools/
 ```
 
 The harness packages are private on GitHub Packages: a developer reads them with a classic token
-that has only `read:packages`, in the user-level `~/.npmrc`, never in the repository. Until the
-packages that carry this site's pages are published, `pnpm-workspace.yaml` points them at tarballs
-in `.local-packages/` (not committed).
+that has only `read:packages`, in the user-level `~/.npmrc`, never in the repository; the site's
+own `.npmrc` holds only the registry of the `@mrbogomips` scope.
 
 ## Gates
 
