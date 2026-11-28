@@ -422,8 +422,15 @@
 .palettes .sw { margin: 0; width: 13px; height: 13px; }
 
 /* Long names in table cells (terminalBundleID, the install commands) may break, so a table fits a
-   320 px screen instead of becoming a scrolling region the keyboard cannot reach. */
-.sl-markdown-content :is(td, th):not(:first-child),
-.sl-markdown-content :is(td, th) code {
+   320 px screen, or the larger text of reading mode, instead of becoming a scrolling region the
+   keyboard cannot reach. */
+[data-mode="reading"] .sl-markdown-content :is(td, th):not(:first-child),
+[data-mode="reading"] .sl-markdown-content :is(td, th) code {
   overflow-wrap: anywhere;
+}
+@media (max-width: 50rem) {
+  .sl-markdown-content :is(td, th):not(:first-child),
+  .sl-markdown-content :is(td, th) code {
+    overflow-wrap: anywhere;
+  }
 }

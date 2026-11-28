@@ -14,7 +14,7 @@
   - [ ] the plugin's or companion's `README.md` documents it (Use cases, Keys, Symbols, Configure, limits)
   - [ ] the screenshots in `<plugin>/docs/` show the current interface
   - [ ] the alt texts and captions describe the new screenshots
-  - [ ] the site page `site/pages/<plugin>.html` matches the README
+  - [ ] the site page `site/src/content/docs/<plugin>.mdx` matches the README
 - [ ] No tool attribution in commits, tags or pull requests
 
 ## On Done

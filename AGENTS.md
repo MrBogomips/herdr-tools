@@ -56,19 +56,22 @@ own with `herdr plugin install MrBogomips/herdr-tools/<plugin>`.
 
 ## Site (`site/`)
 
-- The GitHub Pages site (`https://mrbogomips.github.io/herdr-tools/`), built by `site/build.py`
-  (stdlib, 3.9) and published by `.github/workflows/site.yml` on pushes to `main`. Not a companion:
-  no manifest and no `tests/` folder, so the plugin and companion CI loops skip it.
-- Pages are fragments in `site/pages/` with a leading `<!-- {json} -->` metadata comment, set in
-  `site/layout.html`. Versions and palettes come from the manifests, the Spoon and `palettes.py`
-  through `{{version:<plugin>}}`-style placeholders, screenshots from each folder's `docs/`: never
-  copy them into `site/`.
-- `site/assets/js/herd.js` ports Space Herder's sort and colour rules for the playground and the hero
-  demo; `site/test_herd.py` checks it against the Python under node. Change both together.
-- A new plugin needs `site/pages/<plugin>.html`, a link from the home page and a row in
-  `install.html`: `site/test_build.py` fails otherwise.
+- The GitHub Pages site (`https://mrbogomips.github.io/herdr-tools/`): Astro and Starlight on the
+  MrBogomips site harness (`@mrbogomips/theme`, `@mrbogomips/seo`; site id `herdr-tools`), built
+  with pnpm and published by `.github/workflows/site.yml` on pushes to `main`. Not a companion: no
+  manifest and no `tests/` folder, so the plugin and companion CI loops skip it.
+- Pages are MDX in `site/src/content/docs/`, English at the root, Italian under `it/` (untranslated
+  pages fall back to English). Versions and the Herdr minimum come from the manifests and the Spoon
+  through `<Version of=…/>` and `<MinHerdr of=…/>`, palettes from `palettes.py`, screenshots are
+  imported from each folder's `docs/`: never copy them into `site/`.
+- `site/src/scripts/herd.js` ports Space Herder's sort and colour rules for the playground and the
+  home demo; `site/test_herd.py` checks it against the Python under node. Change both together.
+- A new plugin needs `site/src/content/docs/<plugin>.mdx`, a link from the home page, a row in
+  `install.mdx` and a sidebar entry in `astro.config.mjs`: `site/test_site.py` fails otherwise.
+- The harness's gates must pass: `pnpm build`, then `mrbogomips-seo check:browser` and
+  `check:previews` (`site/README.md`). Text drawn by a script must already be in the static HTML.
 - Tests: `cd site && /usr/bin/python3 -m unittest -v` (the parity test needs node). Preview with
-  `python3 site/build.py && python3 -m http.server -d site/_site`.
+  `cd site && pnpm install && pnpm build && pnpm preview`.
 
 ## Releasing
 
