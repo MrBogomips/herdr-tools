@@ -5,8 +5,6 @@ description: "Installa, aggiorna, fissa a una versione o rimuovi i plugin di her
 
 import Version from '../../../components/Version.astro';
 import MinHerdr from '../../../components/MinHerdr.astro';
-import { Code } from '@astrojs/starlight/components';
-import { version } from '../../../lib/repo';
 
 Un comando per plugin. Ogni plugin vive nella sua cartella, con il suo manifest, il codice e i test,
 e si installa da solo. Nessuno strumento ha bisogno di un altro: prendi solo quelli che ti servono.
@@ -73,7 +71,11 @@ Leggi [che cosa fa l'installer](/herdr-tools/herdr-jump/#one-line-to-install-the
 `herdr plugin update` segue `main`, che riceve solo modifiche verificate. Ogni release ha anche un
 tag `<plugin>-vX.Y.Z`; per restare su una, fissala:
 
-<Code lang="sh" code={`herdr plugin install MrBogomips/herdr-tools/auto-tab-name --ref auto-tab-name-v${version("auto-tab-name")}`} />
+```sh
+herdr plugin install MrBogomips/herdr-tools/auto-tab-name --ref auto-tab-name-vX.Y.Z
+```
+
+La release attuale di auto-tab-name è la <Version of="auto-tab-name" />.
 
 Le note di rilascio sono nella [pagina dei tag](https://github.com/MrBogomips/herdr-tools/tags).
 

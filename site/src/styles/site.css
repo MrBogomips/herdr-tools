@@ -301,7 +301,7 @@
   pointer-events: none;
 }
 .play .seg label:has(input:checked) {
-  background: var(--ink-1-fill);
+  background: var(--ink-1-text);
   color: var(--color-ground);
 }
 .play .seg label:has(input:focus-visible) {
@@ -420,3 +420,10 @@
   margin-top: var(--space-8);
 }
 .palettes .sw { margin: 0; width: 13px; height: 13px; }
+
+/* Long names in table cells (terminalBundleID, the install commands) may break, so a table fits a
+   320 px screen instead of becoming a scrolling region the keyboard cannot reach. */
+.sl-markdown-content :is(td, th):not(:first-child),
+.sl-markdown-content :is(td, th) code {
+  overflow-wrap: anywhere;
+}
