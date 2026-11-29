@@ -420,24 +420,3 @@
   margin-top: var(--space-8);
 }
 .palettes .sw { margin: 0; width: 13px; height: 13px; }
-
-/* Below 50em the theme stacks table rows. Above it a table keeps its columns, and the herdr-jump
-   settings table (terminalBundleID, ~/.config/herdr/herdr.sock) is wider than the content column
-   between 50em and about 56em, and in reading mode, with its larger text, at every width; Starlight
-   then makes it a scrolling region the keyboard cannot reach. Identifiers in the value columns may
-   break there; near 50em in reading mode the setting names may break too. Plain words never do. */
-@media (min-width: 50em) {
-  [data-mode="reading"] .sl-markdown-content :is(td, th):not(:first-child) code {
-    overflow-wrap: anywhere;
-  }
-}
-@media (min-width: 50em) and (max-width: 56em) {
-  .sl-markdown-content :is(td, th):not(:first-child) code {
-    overflow-wrap: anywhere;
-  }
-}
-@media (min-width: 50em) and (max-width: 52em) {
-  [data-mode="reading"] .sl-markdown-content :is(td, th):first-child code {
-    overflow-wrap: anywhere;
-  }
-}
