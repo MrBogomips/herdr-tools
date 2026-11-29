@@ -1,11 +1,15 @@
-"""The playground's JavaScript (assets/js/herd.js) must sort and colour like Space Herder.
+"""The playground's JavaScript (src/scripts/herd.js) must sort and colour like Space Herder.
 
 Each case runs through herd.js under node and through Space Herder's own Python code, and the two
-sidebars must match: same order, same palette index per space. Skipped when node is missing.
+sidebars must match: same order, same palette index per space. The cases run twice: with the
+platform's crypto.subtle, and with herd.js's own SHA-256, which pages served over plain HTTP use.
+Skipped when node is missing.
 """
 from __future__ import annotations
 
+import hashlib
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -24,10 +28,11 @@ from palettes import PRESETS  # noqa: E402
 from plan import choose  # noqa: E402
 
 NODE = shutil.which("node")
-HERD_JS = SITE / "assets" / "js" / "herd.js"
+HERD_JS = SITE / "src" / "scripts" / "herd.js"
 
 # Reads {"cases": [...]} on stdin, prints one result per case.
 HARNESS = """
+if (process.env.HERD_WITHOUT_SUBTLE) Object.defineProperty(globalThis, "crypto", { value: undefined, configurable: true });
 const Herd = require(process.argv[1]);
 let input = "";
 process.stdin.on("data", chunk => { input += chunk; });
@@ -117,10 +122,12 @@ def expected(spaces: List[Dict[str, Any]], palette: str, assign: str) -> Dict[st
     }
 
 
-def run_herd(cases: List[Dict[str, str]]) -> List[Dict[str, Any]]:
+def run_herd(cases: List[Dict[str, str]], without_subtle: bool = False) -> List[Dict[str, Any]]:
+    env = dict(os.environ, HERD_WITHOUT_SUBTLE="1") if without_subtle else None
     result = subprocess.run(
         [NODE, "-e", HARNESS, str(HERD_JS)],
         input=json.dumps({"cases": cases}),
+        env=env,
         capture_output=True,
         text=True,
         timeout=60,
@@ -132,13 +139,15 @@ def run_herd(cases: List[Dict[str, str]]) -> List[Dict[str, Any]]:
 
 @unittest.skipUnless(NODE, "node is not installed")
 class HerdMatchesSpaceHerder(unittest.TestCase):
+    without_subtle = False
+
     def check(self, text: str, palettes: List[str]) -> None:
         cases = [
             {"text": text, "palette": name, "colors": list(PRESETS[name]), "assign": assign}
             for name in palettes
             for assign in ("hash", "sticky")
         ]
-        for case, got in zip(cases, run_herd(cases)):
+        for case, got in zip(cases, run_herd(cases, self.without_subtle)):
             with self.subTest(palette=case["palette"], assign=case["assign"]):
                 want = expected(got["spaces"], case["palette"], case["assign"])
                 self.assertEqual(got["order"], want["order"])
@@ -155,6 +164,31 @@ class HerdMatchesSpaceHerder(unittest.TestCase):
 
     def test_more_customers_than_colours(self) -> None:
         self.check(MANY_CUSTOMERS, ["nord", "one-dark", "tokyo-night"])
+
+
+@unittest.skipUnless(NODE, "node is not installed")
+class HerdWithoutCryptoSubtle(HerdMatchesSpaceHerder):
+    """The same cases through herd.js's own SHA-256, as on a page served over plain HTTP."""
+
+    without_subtle = True
+
+
+@unittest.skipUnless(NODE, "node is not installed")
+class Sha256(unittest.TestCase):
+    def test_matches_hashlib_across_block_boundaries(self) -> None:
+        texts = ["", "abc", "x" * 55, "x" * 56, "y" * 64, "Stra\u00dfe \u00fc" * 20, "\U0001f680" * 33]
+        script = (
+            "const Herd = require(process.argv[1]);"
+            "const texts = JSON.parse(process.argv[2]);"
+            "const hex = (b) => Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('');"
+            "process.stdout.write(JSON.stringify(texts.map((t) => hex(Herd.sha256(new TextEncoder().encode(t))))));"
+        )
+        result = subprocess.run(
+            [NODE, "-e", script, str(HERD_JS), json.dumps(texts)], capture_output=True, text=True, timeout=60
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        want = [hashlib.sha256(text.encode("utf-8")).hexdigest() for text in texts]
+        self.assertEqual(json.loads(result.stdout), want)
 
 
 @unittest.skipUnless(NODE, "node is not installed")

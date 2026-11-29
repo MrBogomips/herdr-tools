@@ -82,8 +82,9 @@ jobs:
             (cd "$scripts" && ${{ matrix.python }} -m unittest -v)
             echo "::endgroup::"
           done
-      # The site's build and its playground, which must sort and colour like Space Herder (the
-      # parity test runs herd.js under the runner's node).
+      # The site's source rules and its playground, which must sort and colour like Space Herder
+      # (the parity test runs herd.js under the runner's node). The site build and its gates run
+      # in site.yml.
       - name: Run the site's tests
         run: |
           set -eu

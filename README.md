@@ -152,8 +152,8 @@ cd herdr-tools/space-herder && /usr/bin/python3 -m unittest -v
   and 3.14, and on Ubuntu.
 - Manifest commands run `python3 -E -X utf8 <script>`: whatever `python3` Herdr finds, the user's
   `PYTHON*` variables cannot hide the plugin's modules and the I/O stays UTF-8.
-- The website is built from [`site/`](site/) with `python3 site/build.py`; its README explains
-  the layout and the tests (the playground's parity test needs `node`).
+- The website is built from [`site/`](site/) with Astro (`cd site && pnpm install && pnpm build`);
+  its README explains the layout, the gates and the tests (the playground's parity test needs `node`).
 - herdr-jump's tests need Lua 5.4 (`lua herdr-jump/tests/run.lua`, the version Hammerspoon embeds)
   and run its installer under `sh` and `dash` (`sh herdr-jump/tests/test_install.sh`); keep
   `shellcheck -s sh` clean.

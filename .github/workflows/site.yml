@@ -1,8 +1,13 @@
 name: site
 
-# Builds site/ and publishes it on GitHub Pages (Settings › Pages › Source: GitHub Actions).
-# The pages read the manifests, the plugins' docs/ screenshots and Space Herder's palettes, so a
-# change to any of them redeploys too.
+# Builds site/ (Astro and Starlight on the MrBogomips site harness), runs the harness's gates and
+# publishes it on GitHub Pages (Settings › Pages › Source: GitHub Actions). The pages read the
+# manifests, the plugins' docs/ screenshots and Space Herder's palettes, so a change to any of them
+# redeploys too.
+#
+# The harness packages are private on GitHub Packages: the owner grants this repository the Read
+# role in each package's "Manage Actions access" (tokens, components, seo, theme), and the
+# workflow's own token installs them. No personal access token is stored as a secret.
 on:
   push:
     branches: [main]
@@ -17,6 +22,7 @@ on:
 
 permissions:
   contents: read
+  packages: read
   pages: write
   id-token: write
 
@@ -27,19 +33,38 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: site
     steps:
       - uses: actions/checkout@v7
-      - name: Test the site, the playground against Space Herder included
-        run: |
-          set -eu
-          node --version
-          cd site && python3 -m unittest -v
-      - name: Build the site
-        run: python3 site/build.py "$RUNNER_TEMP/site"
+        with:
+          fetch-depth: 0 # full history: "last updated" dates and sitemap lastmod come from git
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: site/package.json
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          registry-url: https://npm.pkg.github.com
+          scope: "@mrbogomips"
+      - name: Test the site's sources and the playground against Space Herder
+        run: python3 -m unittest -v
+      - name: Install the site and the harness packages
+        run: pnpm install --frozen-lockfile
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build, with the harness's build checks
+        run: pnpm build
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Browser checks (parity, keyboard, axe in the four themes)
+        run: pnpm exec mrbogomips-seo check:browser dist --site herdr-tools
+      - name: Link-preview checks
+        run: pnpm exec mrbogomips-seo check:previews dist --site herdr-tools
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: ${{ runner.temp }}/site
+          path: site/dist
 
   deploy:
     needs: build

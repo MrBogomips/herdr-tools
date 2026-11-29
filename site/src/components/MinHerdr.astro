@@ -1,0 +1,10 @@
+---
+// The oldest Herdr a tool is verified with; without `of`, the Herdr the whole suite needs.
+import { minHerdr, suiteMinHerdr } from "../lib/repo";
+
+interface Props {
+  of?: string;
+}
+const { of } = Astro.props;
+---
+{of ? minHerdr(of) : suiteMinHerdr()}

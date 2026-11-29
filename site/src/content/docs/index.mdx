@@ -1,0 +1,119 @@
+---
+title: "herdr-tools: spaces, tabs and agents for Herdr"
+description: "Tools for the Herdr terminal multiplexer: a sidebar that sorts and colours spaces by customer, tabs that name themselves and waiting agents one key away."
+template: splash
+hero:
+  title: Thirty spaces. One herd.
+  tagline: A sidebar that sorts itself, a colour for every customer, tabs that name themselves and every waiting agent one key away. Each tool works on its own; install only the ones you need.
+  actions:
+    - text: Install in a minute
+      link: /herdr-tools/install/
+      icon: right-arrow
+    - text: Try it in the browser
+      link: "#try-it-in-your-browser"
+      variant: minimal
+---
+
+import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
+import Demo from '../../components/Demo.astro';
+import Playground from '../../components/Playground.astro';
+import MinHerdr from '../../components/MinHerdr.astro';
+import PaletteCount from '../../components/PaletteCount.astro';
+import { presetPalettes } from '../../lib/repo';
+
+```sh
+herdr plugin install MrBogomips/herdr-tools/space-herder
+```
+
+**Herdr** <MinHerdr /> or newer · **3** tools · **Python** standard library only · **MIT** licence.
+Herdr is a terminal multiplexer for coding agents ([herdr.dev](https://herdr.dev)).
+
+<Demo />
+
+## What you get
+
+<CardGrid>
+  <LinkCard title="A sidebar that sorts itself" description="~ first, + on top, - at the bottom, names in order. With a shortcut, or automatically." href="/herdr-tools/space-herder/#a-sidebar-that-sorts-itself" />
+  <LinkCard title="A colour per customer" description={`Every ACME space in blue, worktrees included. ${Object.keys(presetPalettes()).length} palettes, from Catppuccin to Nord.`} href="/herdr-tools/space-herder/#a-colour-per-customer" />
+  <LinkCard title="Dialogs that show the result" description="See the group, position and colour as you type, before you press Enter." href="/herdr-tools/space-herder/#dialogs-that-show-the-result" />
+  <LinkCard title="Tabs that name themselves" description="Named from the folder, repo or branch, following your agents into worktrees." href="/herdr-tools/auto-tab-name/" />
+  <LinkCard title="Agents, one key away" description="Jump from any macOS app: blocked first, longest waiting first, with a count in the menu bar." href="/herdr-tools/herdr-jump/" />
+</CardGrid>
+
+## Try it in your browser
+
+Paste or type your real space names and watch them herd. The playground runs Space Herder's sort
+and colour rules in your browser (ported to JavaScript and checked against the plugin on every
+push). Pick one of the <PaletteCount /> palettes and copy the config that reproduces that sidebar.
+
+<Playground />
+
+## Three suffixes, zero dragging
+
+Name spaces `CUSTOMER - project`, mark the ones you always want at the top with ` +` and the ones
+to keep at the bottom with ` -`. Space Herder does the rest.
+
+| Name | Where it goes |
+| --- | --- |
+| `~` | Home, always first. |
+| `LUMON +` | The head group, always at the top. |
+| `ACME - api` | Grouped by customer in one colour, with worktrees directly under their parent. |
+| `SYS -` | The bottom group, out of the way. |
+
+![Close-up of the spaces sidebar: ~ first, Initech - billing + and LUMON + in the head group, ACME - api with its feature-checkout worktree and ACME - web in blue, Globex - etl, Initech - crm in mauve, and SYS - at the bottom](../../../../space-herder/docs/sidebar.png "The real sidebar: Catppuccin palette, sticky colours.")
+
+## See where it lands before you press Enter
+
+The new-space and rename dialogs preview the sidebar as you type: the group a suffix selects, the
+space's position and its customer colour. Pick a different colour and every space for that
+customer updates to match. [More on the dialogs](/herdr-tools/space-herder/#dialogs-that-show-the-result).
+
+![The Space Herder new-space dialog over a Herdr layout: folder ~/git/initech-crm, the name Initech - billing becoming Initech - billing + in the head group, mauve selected in the colour row, and a sidebar preview with Initech - billing + at the top and both Initech spaces in mauve](../../../../space-herder/docs/new-space.png "Folder, name, group, colour, Enter.")
+
+## Every waiting agent, one key away
+
+Run five agents and they queue up for you: a permission prompt here, a finished review there.
+herdr-jump, a macOS companion, lists them oldest first, shows how long each has been waiting and
+jumps straight to its pane when you press Enter, from whichever app you are in. It only needs
+Herdr running: no plugin and no setup inside Herdr.
+
+- <kbd>⌃⌥⌘A</kbd> opens the agent picker.
+- <kbd>⌃⌥⌘I</kbd> brings your terminal to the front and switches you back.
+
+![The herdr-jump picker: blocked agents with orange pause icons at the top, followed by finished agents with green check marks, each showing how long it has been waiting, and then idle and working agents](../../../../herdr-jump/docs/picker.png "Blocked first, then finished, longest waiting first.")
+
+[Meet herdr-jump](/herdr-tools/herdr-jump/).
+
+## Short scripts you can read before you run them
+
+<CardGrid>
+  <Card title="Each one stands alone">
+    No tool depends on another. The plugins rely only on the Python standard library, from Python
+    3.9 (the macOS system Python, with the Command Line Tools) to the latest; herdr-jump needs
+    only the Herdr server.
+  </Card>
+  <Card title="Read it first">
+    Herdr shows the manifest and commands before installing. The code is plain Python, with no
+    build step and no dependencies.
+  </Card>
+  <Card title="Tested on every push">
+    CI runs every plugin's test suite on Ubuntu and on macOS with the system Python, Python 3.13
+    and Python 3.14.
+  </Card>
+</CardGrid>
+
+## Give your herd some order
+
+Pick the tools you want; each installs, updates and uninstalls independently.
+
+```sh
+herdr plugin install MrBogomips/herdr-tools/space-herder
+herdr plugin install MrBogomips/herdr-tools/auto-tab-name
+curl -fsSL https://raw.githubusercontent.com/MrBogomips/herdr-tools/main/herdr-jump/install.sh | sh
+```
+
+The [install guide](/herdr-tools/install/) covers requirements, updates, pinning a release and
+working on the code.
+
+Community plugins for [Herdr](https://herdr.dev), not affiliated with the Herdr project. Customer
+names on this site (ACME, Globex, Initech, Lumon) are fictional.

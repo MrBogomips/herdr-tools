@@ -1,0 +1,141 @@
+---
+title: "auto-tab-name: nomi per le schede di Herdr"
+description: "auto-tab-name dà a ogni scheda di Herdr il nome di cartella, repository o branch del pannello, segue gli agenti nelle worktree e non tocca i tuoi nomi."
+---
+
+import Version from '../../../components/Version.astro';
+import MinHerdr from '../../../components/MinHerdr.astro';
+import TabNames from '../../../components/TabNames.astro';
+
+Plugin · v<Version of="auto-tab-name" /> · Herdr <MinHerdr of="auto-tab-name" /> o successivo · macOS e Linux
+
+auto-tab-name dà a ogni scheda di Herdr il nome della cartella in cui lavora il pannello, lo tiene
+aggiornato mentre tu e i tuoi agenti vi spostate e non tocca le schede che hai rinominato a mano.
+
+```sh
+herdr plugin install MrBogomips/herdr-tools/auto-tab-name
+```
+
+<TabNames lang="it" />
+
+## Scegli che cosa mostra il nome
+
+Di default, Herdr mostra le schede senza nome con il numero di posizione. auto-tab-name le rinomina
+con la cartella del pannello e aggiorna una scheda solo quando il nome cambia. Per
+`~/tools/initech/sort`, nel repository `initech` sul branch `main`:
+
+| `format` | Nome | Fuori da un repository |
+| --- | --- | --- |
+| `basename` (default) | `sort` | Uguale |
+| `repo` | `initech/sort` | Come `basename` |
+| `last_n` | `initech/sort` (le ultime `depth` cartelle) | Uguale |
+| `home_path` | `~/tools/initech/sort` | Uguale |
+| `repo_branch` | `initech@main` (o l'hash breve con detached HEAD) | Come `basename` |
+
+In una worktree collegata, la scheda mostra il nome del repository principale. auto-tab-name trova
+il repository leggendo direttamente `.git`, senza avviare un processo `git`.
+
+## Segue i tuoi agenti nelle worktree
+
+Di default, il nome della scheda deriva dalla cartella del programma in primo piano invece che da
+quella della shell. Quando un agente parte in `~/tools/initech` e passa alla worktree
+`.worktrees/login`, la scheda lo segue:
+
+| `format` | `"cwd"` (shell) | `"foreground_cwd"` (default) |
+| --- | --- | --- |
+| `basename` | `initech` | `login` |
+| `repo_branch` | `initech@main` | `initech@feature/login` |
+
+Herdr non ha un evento per il cambio di cartella, quindi il nome della scheda si aggiorna al
+successivo cambio di stato dell'agente: quando è pronto e, al più tardi, quando finisce il turno in
+cui si è spostato.
+
+## I tuoi nomi restano tuoi
+
+- Ogni nuova scheda parte con il numero di posizione, quindi segue la cartella fin dall'inizio.
+- Se rinomini una scheda a mano, questa smette di seguire la cartella e il tuo nome resta.
+- Con `follow` torna a seguire la cartella, e lo stesso succede se le riassegni il numero di
+  posizione.
+- Riavviare Herdr non cambia nulla: una scheda il cui nome corrisponde già alla cartella viene
+  considerata seguita.
+
+## Tasti
+
+Associa le azioni che vuoi in `~/.config/herdr/config.toml`, poi esegui
+`herdr server reload-config`:
+
+```toml
+[[keys.command]]
+key = "prefix+alt+c"
+type = "plugin_action"
+command = "mrbogomips.auto-tab-name.configure"
+
+[[keys.command]]
+key = "prefix+alt+t"
+type = "plugin_action"
+command = "mrbogomips.auto-tab-name.toggle"
+
+[[keys.command]]
+key = "prefix+alt+f"
+type = "plugin_action"
+command = "mrbogomips.auto-tab-name.follow"
+```
+
+Su macOS una combinazione con `alt` arriva a Herdr solo se il terminale invia Opzione come Alt. In
+iTerm2 imposta Profiles › Keys › Left Option key su "Esc+", mentre in Ghostty usa
+`macos-option-as-alt = left`. Così il tasto Opzione destro resta libero per i caratteri che
+richiedono Opzione (come `~`, `@` e `#` su una tastiera italiana). In Terminale, "Usa Opzione come
+tasto Meta" impegna entrambi i tasti Opzione: in quel caso, o se preferisci non cambiare le
+impostazioni del terminale, associa invece combinazioni `prefix+<lettera>`.
+
+Ogni azione usa il prefisso `mrbogomips.auto-tab-name.` che vedi sopra:
+
+| Azione | A che cosa serve |
+| --- | --- |
+| `configure` | Apre il popup di configurazione |
+| `toggle` | Attiva o disattiva `auto_sync` |
+| `sync` | Rinomina subito tutte le schede seguite |
+| `follow` / `unfollow` | Fa seguire alla scheda corrente la cartella, oppure mantiene il nome attuale |
+| `refresh` | Esegue un aggiornamento silenzioso, pensato per l'integrazione nella shell |
+
+## Nomi immediati con l'integrazione nella shell
+
+Senza l'integrazione nella shell, il nome di una scheda si aggiorna al successivo cambio di focus o
+di scheda. Per rinominare la scheda appena esegui `cd`, aggiungi questo hook a `~/.zshrc` (le
+versioni per bash e fish sono nel
+[README](https://github.com/MrBogomips/herdr-tools/tree/main/auto-tab-name#shell-integration-optional),
+in inglese):
+
+```zsh title="~/.zshrc"
+if [[ $HERDR_ENV == 1 && -n $HERDR_BIN_PATH ]]; then
+  autoload -Uz add-zsh-hook
+  _auto_tab_name_chpwd() { "$HERDR_BIN_PATH" plugin action invoke mrbogomips.auto-tab-name.refresh >/dev/null 2>&1 &! }
+  add-zsh-hook chpwd _auto_tab_name_chpwd
+fi
+```
+
+L'hook gira solo dentro Herdr e in background, quindi non blocca mai il prompt.
+
+## Configurazione
+
+Il popup `configure` aggiorna direttamente `config.json`; auto-tab-name legge il file a ogni
+esecuzione.
+
+| Chiave | Default | Significato |
+| --- | --- | --- |
+| `auto_sync` | `true` | Rinomina automaticamente le schede tramite gli hook |
+| `format` | `"basename"` | Che cosa mostra il nome (vedi i [formati](#scegli-che-cosa-mostra-il-nome)) |
+| `depth` | `2` | Numero di cartelle mostrate da `last_n` |
+| `max_length` | `24` | Lunghezza massima del nome prima di troncarlo con `…`; `0` rimuove il limite |
+| `source` | `"foreground_cwd"` | Cartella del programma in primo piano oppure `"cwd"` per quella della shell |
+| `home_tilde` | `true` | Mostra la cartella home come `~` |
+
+## Buono a sapersi
+
+- Herdr non genera eventi su `cd`: senza l'integrazione nella shell, il nome di una scheda si
+  aggiorna al successivo cambio di focus o di scheda.
+- In una scheda con più pannelli, auto-tab-name usa l'ultimo pannello che ha avuto il focus.
+- Con `repo` o `repo_branch`, un repository Git nella cartella home (per esempio per i dotfile) dà
+  il nome a ogni cartella sotto la home che non si trova in un altro repository.
+
+[Installazione](/herdr-tools/it/install/) · [README completo su GitHub](https://github.com/MrBogomips/herdr-tools/tree/main/auto-tab-name)

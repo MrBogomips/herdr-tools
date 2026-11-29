@@ -1,0 +1,198 @@
+---
+title: "Space Herder: una barra che si ordina da sola"
+description: "Space Herder ordina in gruppi la barra degli spazi di Herdr, assegna lo stesso colore a tutti gli spazi di un cliente e offre finestre con anteprima."
+---
+
+import Version from '../../../components/Version.astro';
+import MinHerdr from '../../../components/MinHerdr.astro';
+import PaletteCount from '../../../components/PaletteCount.astro';
+import Palettes from '../../../components/Palettes.astro';
+
+Plugin · v<Version of="space-herder" /> · Herdr <MinHerdr of="space-herder" /> o successivo · macOS e Linux
+
+Space Herder ordina in gruppi la barra degli spazi di Herdr, assegna lo stesso colore a tutti gli
+spazi di un cliente e sostituisce i prompt di Herdr per creare e rinominare uno spazio con finestre
+che mostrano il risultato mentre scrivi. [Configuralo](#configuralo-in-cinque-passi) oppure
+[prova i colori nel browser](/herdr-tools/it/#provalo-nel-browser).
+
+```sh
+herdr plugin install MrBogomips/herdr-tools/space-herder
+```
+
+![Herdr con Space Herder: una barra in cui ogni cliente ha il proprio colore, con gli spazi di ACME raggruppati in blu, Initech in malva, LUMON fissato in cima e SYS in fondo, mentre sotto compaiono gli agenti al lavoro e in attesa](../../../../../space-herder/docs/hero.png "Herdr con Space Herder e auto-tab-name, con nomi di clienti di fantasia.")
+
+## Una barra che si ordina da sola
+
+Il suffisso nel nome di uno spazio ne determina il gruppo. I gruppi compaiono in quest'ordine e, in
+ciascun gruppo, gli spazi vengono ordinati per nome, ignorando il suffisso e la differenza tra
+maiuscole e minuscole. Le worktree restano subito sotto lo spazio che le contiene.
+
+| Gruppo | Convenzione sul nome | Esempio |
+| --- | --- | --- |
+| home | Il nome `~` | `~`, sempre per primo |
+| head | Termina con uno spazio e `+` | `LUMON +` |
+| default | Nessun suffisso | `ACME - api` |
+| bottom | Termina con uno spazio e `-` | `SYS -` |
+
+Lo spazio prima del suffisso è obbligatorio, quindi `C++` resta nel gruppo di default. Puoi ordinare
+la barra con un tasto oppure attivare l'ordinamento automatico per riordinarla ogni volta che crei o
+rinomini uno spazio:
+
+| `auto_sort` | Quando ordina |
+| --- | --- |
+| `"off"` (default) | Solo manualmente (con il tasto di ordinamento) |
+| `"created"` | Quando crei uno spazio, compresi i nuovi spazi di worktree |
+| `"renamed"` | Quando rinomini uno spazio |
+| `"both"` | Quando crei o rinomini uno spazio |
+
+L'ordinamento mantiene il focus sullo spazio corrente, non cambia nulla se la barra è già ordinata e
+aggiorna i numeri degli spazi e la navigazione allo spazio successivo e precedente secondo il nuovo
+ordine.
+
+## Un colore per cliente
+
+Di default, gli spazi condividono lo stesso colore quando hanno la stessa chiave, cioè la parte del
+nome prima del primo ` -`. Per esempio `ACME - api`, `ACME - web` e `ACME +` hanno tutti la chiave
+`ACME`, quindi ricevono lo stesso colore. La scelta del colore segue quest'ordine:
+
+1. **Regole.** Un'espressione regolare confrontata con il nome dello spazio; la prima che corrisponde
+   determina il colore.
+2. **Scelta nella finestra.** Un colore selezionato per quella chiave in una delle finestre.
+3. **Assegnazione automatica**, regolata da `assign`:
+   - `"hash"` (default): ricava il colore da un hash SHA-256 stabile della chiave. Lo stesso cliente
+     ha lo stesso colore su ogni macchina, senza salvare nulla.
+   - `"sticky"`: parte dal colore dell'hash, ma se è già assegnato sceglie il meno usato e lo
+     mantiene. Due clienti non condividono un colore finché non hai più clienti che colori.
+4. **Worktree.** Le worktree ereditano il colore dello spazio che le contiene, così i checkout di un
+   repository hanno lo stesso colore.
+
+:::note
+Con il solo hash e 15 colori, la probabilità che due clienti su sei abbiano lo stesso colore è di
+circa 2 su 3. Usa `"assign": "sticky"` oppure fissa il colore di un cliente con una regola.
+:::
+
+### <PaletteCount /> palette predefinite
+
+Ogni palette usa i colori d'accento di un tema diffuso, a partire dai più distinguibili, fino ai 15
+che una riga della barra può contenere. Puoi anche indicare un tuo elenco di colori esadecimali.
+
+<Palettes lang="it" />
+
+## Finestre che mostrano il risultato
+
+I prompt di Herdr chiedono solo un nome. Le finestre di Space Herder si aprono in un popup e
+mostrano in anteprima come apparirà la barra: il nome con il suffisso del gruppo, la posizione dello
+spazio e il suo colore.
+
+![La finestra di nuovo spazio sopra un layout di Herdr: cartella ~/git/initech-crm, il nome Initech - billing che diventa Initech - billing + nel gruppo head, il malva selezionato nella riga dei colori e un'anteprima della barra con Initech - billing + in cima ed entrambi gli spazi di Initech in malva](../../../../../space-herder/docs/new-space.png "Nuovo spazio: cartella, nome, gruppo e colore, con l'anteprima della barra a destra.")
+
+| Campo | Tasti | A che cosa serve |
+| --- | --- | --- |
+| Cartella (nuovo spazio) | Scrivi, <kbd>Tab</kbd> per completare, <kbd>↑</kbd> <kbd>↓</kbd> | La cartella di partenza: propone le cartelle recenti, quelle dei pannelli aperti e, se usi zoxide, le prime in classifica |
+| Nome | Scrivi, <kbd>Ctrl+W</kbd>, <kbd>Ctrl+U</kbd> | Terminare il nome con ` +` o ` -` imposta il gruppo |
+| Gruppo | <kbd>←</kbd> <kbd>→</kbd>, <kbd>+</kbd> <kbd>-</kbd> <kbd>=</kbd> | Seleziona head, default o bottom |
+| Colore | <kbd>←</kbd> <kbd>→</kbd>, <kbd>a</kbd> per auto | Un colore della palette per tutti gli spazi con quella chiave, oppure auto |
+
+![La finestra di rinomina per ACME - api: il blu è selezionato nella riga dei colori e l'anteprima della barra mostra ACME - api, la sua worktree feature-checkout e ACME - web, tutti in blu](../../../../../space-herder/docs/rename.png "Rinomina di ACME - api: scegliendo il blu si ricolorano insieme tutti gli spazi di ACME.")
+
+## Configuralo in cinque passi
+
+1. Installa il plugin:
+
+   ```sh
+   herdr plugin install MrBogomips/herdr-tools/space-herder
+   ```
+
+2. Se vuoi, crea `config.json` nella cartella indicata da
+   `herdr plugin config-dir mrbogomips.space-herder`. Questo esempio ordina la barra ogni volta che
+   crei o rinomini uno spazio e mantiene distinti i colori dei clienti:
+
+   ```json
+   {
+     "auto_sort": "both",
+     "assign": "sticky"
+   }
+   ```
+
+3. Genera le righe della barra; un toast mostra il percorso del file generato:
+
+   ```sh
+   herdr plugin action invoke mrbogomips.space-herder.snippet
+   ```
+
+4. In `~/.config/herdr/config.toml`, imposta `rows` sotto `[ui.sidebar.spaces]` con il valore di quel
+   file e aggiungi i tasti per l'ordinamento e per le finestre:
+
+   ```toml
+   [keys]
+   new_workspace = "prefix+ctrl+n"    # Herdr's own prompts, still reachable
+   rename_workspace = "prefix+ctrl+w"
+
+   [[keys.command]]
+   key = "prefix+shift+s"
+   type = "plugin_action"
+   command = "mrbogomips.space-herder.sort"
+
+   [[keys.command]]
+   key = "prefix+shift+n"
+   type = "plugin_action"
+   command = "mrbogomips.space-herder.new-space"
+
+   [[keys.command]]
+   key = "prefix+shift+w"
+   type = "plugin_action"
+   command = "mrbogomips.space-herder.rename-space"
+   ```
+
+5. Verifica la configurazione, poi ricaricala:
+
+   ```sh
+   herdr config check && herdr server reload-config
+   ```
+
+:::warning[Non incollare mai una seconda tabella `[ui.sidebar.spaces]`]
+Una tabella doppia invalida l'intera configurazione e Herdr torna ai valori di default, tasti
+compresi.
+:::
+
+## Configurazione
+
+Ogni chiave di `config.json` è facoltativa. Space Herder legge il file a ogni esecuzione, quindi le
+modifiche ad `auto_sort` hanno effetto subito.
+
+:::note[Hai modificato `palette`, `palette_size` o il colore di una regola?]
+I colori sono definiti in `config.toml`. Dopo averne cambiato uno, esegui di nuovo l'azione
+`snippet`, copia le nuove righe in `config.toml`, ricarica la configurazione con
+`herdr server reload-config` ed esegui l'azione `recolor`. La prima riga di commento dello snippet
+generato contiene un'impronta dei colori, così puoi verificare se la tua copia è aggiornata.
+:::
+
+| Chiave | Default | Significato |
+| --- | --- | --- |
+| `auto_sort` | `"off"` | `"off"`, `"created"`, `"renamed"` o `"both"` |
+| `palette` | `"catppuccin"` | Il nome di una palette predefinita o un tuo elenco di colori esadecimali |
+| `palette_size` | tutti | Usa solo i primi N colori, lasciando slot liberi per i colori delle regole |
+| `assign` | `"hash"` | `"hash"` o `"sticky"` |
+| `key` | `"prefix"` | `"prefix"`, `"suffix"` o `"whole"` |
+| `separator` | `" -"` | Separa il prefisso dal suffisso |
+| `marker` | `"▌"` | Mostrato prima del nome dello spazio, nello stesso colore |
+| `rules` | `[]` | `{"match": "<regex>", "color": ...}`: regole valutate prima del colore della chiave |
+
+Il [README](https://github.com/MrBogomips/herdr-tools/tree/main/space-herder#configuration) (in
+inglese) documenta ogni chiave, gli slot dei colori e il file delle assegnazioni sticky.
+
+## Buono a sapersi
+
+- Herdr applica lo stile solo al primo piano di un token, non allo sfondo; per questo il marcatore
+  prima del nome funge da campione di colore.
+- Puoi usare al massimo 15 colori, il numero di token che una riga della barra può contenere accanto
+  al pallino dello stato dell'agente.
+- Sia i colori della barra sia i campioni delle finestre sono a 24 bit, quindi serve un terminale con
+  supporto truecolor (come iTerm2, Ghostty, WezTerm e kitty).
+- I colori compaiono solo nella barra espansa; la barra compressa e il layout per dispositivi mobili
+  restano come li disegna Herdr.
+- `ACME-api` non viene suddiviso dal separatore ` -`: mantieni lo spazio prima del trattino oppure
+  modifica `separator`.
+- Uno spazio spostato manualmente torna nel proprio gruppo al successivo ordinamento.
+
+[Installazione](/herdr-tools/it/install/) · [README completo su GitHub](https://github.com/MrBogomips/herdr-tools/tree/main/space-herder)
