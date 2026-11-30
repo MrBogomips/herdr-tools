@@ -87,8 +87,8 @@ test("an unknown mode moves like all", () => {
   eq(nextIndex(rows, 0, 1, "other"), 1);
 });
 test("any unmarked row offers the mark", () => {
-  eq(reviewAction({ mark: 0 }, 3), "to review");
-  eq(reviewAction({}, 3), "to review");
+  eq(reviewAction({ mark: 0 }, 3), "bookmark");
+  eq(reviewAction({}, 3), "bookmark");
 });
 test("a marked row offers the next color until the last one", () => {
   eq(reviewAction({ mark: 1 }, 3), "next color");
@@ -115,8 +115,8 @@ test("the chip names Space while the filter is empty, ⌘R otherwise", () => {
   eq(reviewKeyLabel("acme"), "⌘R");
 });
 test("a row in the last color offers to clear the mark", () => {
-  eq(reviewAction({ mark: 3 }, 3), "reviewed");
-  eq(reviewAction({ mark: 1 }, 1), "reviewed");
+  eq(reviewAction({ mark: 3 }, 3), "remove");
+  eq(reviewAction({ mark: 1 }, 1), "remove");
 });
 
 let failed = 0;

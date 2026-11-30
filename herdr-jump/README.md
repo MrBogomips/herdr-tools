@@ -11,10 +11,10 @@ Run five agents at once and they queue up for you: a permission here, a finished
 HerdrJump lines them up first come, first served, tells you how long each one has waited, and
 takes you to its pane with Enter, whatever app you are in.
 
-<img src="docs/picker.png" alt="The agents picker: two blocked agents with orange pause icons on top, each with the shortcut ⌘1 or ⌘2, then two finished agents with green check marks, ⌘3 and ⌘4, each with an outlined bookmark after its title; then an idle agent with a pink bookmark, to review since 12:37; then a working agent coordinating a release, with an outlined bookmark and its three sub-sessions on compact indented lines under it: the finished one with ⌘5, an idle one with a yellow bookmark, a working one; then a working agent marked with a teal bookmark; a line at the bottom explains the icons, the three bookmark colors, the sort in use and the arrow keys" width="800">
+<img src="docs/picker.png" alt="The agents picker: two blocked agents with orange pause icons on top, each with the shortcut ⌘1 or ⌘2, then two finished agents with green check marks, ⌘3 and ⌘4, each with an outlined bookmark after its title; then an idle agent with a pink bookmark, bookmarked since 16:19; then a working agent coordinating a release, with an outlined bookmark and its three sub-sessions on compact indented lines under it: the finished one with ⌘5, an idle one with a yellow bookmark, a working one; then a working agent marked with a teal bookmark; a line at the bottom explains the icons, the three bookmark colors, the sort in use and the arrow keys" width="800">
 
 The picker (`⌃⌥⌘A`, from any app), with fictional agents: blocked first, then done, each oldest
-first, each with its ⌘ shortcut; then the agents marked to review (a bookmark in one of three
+first, each with its ⌘ shortcut; then the idle agents you bookmarked (a bookmark in one of three
 colors), then the others, sub-sessions under their master. The outlined bookmark marks an agent;
 Tab sorts newest first or by name.
 
@@ -49,11 +49,12 @@ It is not a Herdr plugin itself: it runs in Hammerspoon, outside Herdr. It has n
   indented, and its row sums them up (`+4 sub · 1 done`). A helper that is done stays out of the
   count: its master hears about it. One that waits on a permission counts like any agent, since
   only you can answer it.
-- **You looked at the result but have not reviewed it yet.** Once seen, a `done` agent turns
-  `idle` and looks finished. Click the bookmark after its title in the picker (or press Space) to
-  keep it "to review": a pink bookmark and "to review since 10:02", above the idle agents while it
-  is idle. Click again for yellow, then teal, to tell your marks apart; once more clears it. Any
-  agent can be marked, a working one too, and the bookmark stays while it works.
+- **An agent you want to come back to.** Its result still needs a review, someone has to answer
+  it, or it is the one you are about to close. Click the bookmark after its title in the picker
+  (or press Space): a pink bookmark and "bookmarked since 10:02", above the idle agents while it is
+  idle. Click again for yellow, then teal, to tell your bookmarks apart; once more clears it. Any
+  agent can be bookmarked, whatever its status, and the bookmark changes nothing else: it stays
+  until you clear it.
 
 ## Keys
 
@@ -64,7 +65,7 @@ It is not a Herdr plugin itself: it runs in Hammerspoon, outside Herdr. It has n
 | `⌘1`…`⌘9` (in the picker) | Jump to an agent that waits for you, `blocked` or `done` and not seen, sub-sessions included, numbered in list order. The others have no shortcut: pick them with the arrows, the filter or the mouse. A shortcut stays on its agent while you filter. |
 | `⌥↑` `⌥↓` (in the picker) | Move over the top-level rows only: masters and agents without sub-sessions. The sub-sessions stay on screen and are skipped; from one, `⌥↑` goes back to its master. With `groupChildren = false` every row is top-level, so they move like the plain arrows. |
 | `⇧↑` `⇧↓` (in the picker) | Move over the agents that wait for you only, `blocked` or `done` and not seen, sub-sessions included, past the ninth too (the rows with no `⌘` key left). |
-| `Space`, `⌘R` or a click on the bookmark (in the picker) | Mark the selected agent to review in pink, then move the mark to yellow, then teal, then clear it (see [To review](#to-review)). Any agent can be marked, whatever its status; marking a `done` one also counts as seeing it. Space marks only while the filter is empty; with text in it, Space types a space (a filter can hold several words) and `⌘R` marks. The chip on the selected row names the key that marks it now (`␣` or `⌘R`). A click on the bookmark does not jump. |
+| `Space`, `⌘R` or a click on the bookmark (in the picker) | Bookmark the selected agent in pink, then move the bookmark to yellow, then teal, then clear it (see [Bookmarks](#bookmarks)). Any agent can be bookmarked, whatever its status, and bookmarking never changes the status: a `done` agent stays `done`. Space marks only while the filter is empty; with text in it, Space types a space (a filter can hold several words) and `⌘R` marks. The chip on the selected row names the key that marks it now (`␣` or `⌘R`). A click on the bookmark does not jump. |
 | `Tab` (in the picker) | Next sort: FIFO (oldest change first, the default), LIFO (newest first, still by status), name (every agent by title). The filter you typed stays; the choice is remembered. |
 
 Both keys can be changed, see [Configure](#configure).
@@ -85,8 +86,8 @@ The menu bar drop-down has a Legend submenu with the icons.
 | Empty ring | grey | `idle`, or `done` and already seen |
 | Half-filled ring | blue | `working` |
 
-After the title, a filled bookmark (pink, yellow or teal) marks an agent [to review](#to-review);
-an outlined grey one, on every other agent, is the button that marks it.
+After the title, a filled bookmark (pink, yellow or teal) marks an agent you
+[bookmarked](#bookmarks); an outlined grey one, on every other agent, is the button that marks it.
 
 ## Waiting times
 
@@ -113,7 +114,7 @@ Click it for the drop-down: the agents in the picker's order, each with its icon
 **Sort by** (FIFO, LIFO, by name; the checked one is in use), **Legend** and **Diagnostics** (see
 [Troubleshooting](#troubleshooting)).
 
-<img src="docs/menu.png" alt="The menu bar drop-down with fictional agents: two blocked, two done, an idle one marked to review, then a working agent coordinating a release with its three sub-sessions indented under it, the idle one marked to review, then a working agent still marked to review; each with its status icon and wait, a marked one ending with to review and its bookmark color; then the Sort by, Legend and Diagnostics submenus" width="479">
+<img src="docs/menu.png" alt="The menu bar drop-down with fictional agents: two blocked, two done, an idle one bookmarked, then a working agent coordinating a release with its three sub-sessions indented under it, the idle one bookmarked, then a working agent still bookmarked; each with its status icon and wait, a bookmarked one ending with bookmarked and its bookmark color; then the Sort by, Legend and Diagnostics submenus" width="479">
 
 macOS adds the item left of the other menu bar icons, on the main display. The count can lag by
 up to `pollSeconds`; the picker asks Herdr again when it opens, so its list is the current one.
@@ -127,21 +128,23 @@ the terminal running Herdr was in front. A later completion of the same agent ma
 in Hammerspoon's settings (`HerdrJump.seen`) and survives a reload; an entry whose completion
 counter goes backwards (Herdr restarted and reused the pane id) is forgotten.
 
-### To review
+### Bookmarks
 
-A `done` agent you have looked at turns `idle`, which reads as "can be closed" even when you have
-not reviewed its work yet. Mark it to review: the bookmark after its title, or Space (filter empty) or `⌘R` on the
-selected row. Each further click moves the mark to the next color, pink, yellow, teal, and the
-one after teal clears it: three colors to sort your marks by whatever you like (urgent, waiting
-for someone, to discuss). Any agent can be marked, a working or blocked one too. A marked agent
-keeps the icon of its real status, with the bookmark in its color after the title and "to review
-since 10:02" under it; changing the color keeps that time. While it reads `idle` it ranks after the `done` ones
-and before `unknown`, oldest mark first (newest first in LIFO); while it works again, is blocked
-or done, it ranks with that status and keeps the bookmark. Masters add "N to review" for their
-sub-sessions, and the menu bar drop-down ends a marked row with "· to review (yellow)". A mark
-never counts or gets a `⌘` key.
+A bookmark is a reminder you set and clear yourself: an agent to review, to answer, to close
+later, whatever you need to remember. Bookmark an agent with the bookmark after its title, or Space
+(filter empty) or `⌘R` on the selected row. Each further click moves the bookmark to the next
+color, pink, yellow, teal, and the one after teal clears it: three colors to sort your bookmarks by
+whatever you like (urgent, waiting for someone, to discuss). Any agent can be bookmarked, whatever
+its status, and bookmarking never changes it: a `done` agent stays `done` and keeps its place in
+the count until you look at it. A bookmarked agent keeps the icon of its real status, with the
+bookmark in its color after the title and "bookmarked since 10:02" under it; changing the color
+keeps that time. While it reads `idle` it ranks after the `done` ones and before `unknown`, oldest
+bookmark first (newest first in LIFO); while it works, is blocked or done, it ranks with that
+status and keeps the bookmark. Masters add "N bookmarked" for their sub-sessions, and the menu bar
+drop-down ends a bookmarked row with "· bookmarked (yellow)". A bookmark never counts or gets a
+`⌘` key.
 
-The mark goes when you click the bookmark (or press Space or `⌘R`) past teal, when the pane closes, or when Herdr
+The bookmark goes when you click it (or press Space or `⌘R`) past teal, when the pane closes, or when Herdr
 restarts (its pane ids are reused; a restart goes unnoticed on an agent that never finished since it was marked). The marks live in Hammerspoon's settings
 (`HerdrJump.review`) and survive a reload; a mark stored by an older version reads as pink.
 `spoon.HerdrJump:toggleReview(paneId)` does the same as a click from a script.

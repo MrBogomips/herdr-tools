@@ -363,9 +363,9 @@ return {
     local marked = { ["w1:p1"] = { at = 100, clock = "10:02", color = 3 }, ["w2:p1"] = { at = 50, clock = "09:30", color = 1 } }
     local rows = attention.rows(agents, {}, "fifo", times, nil, nil, marked)
     h.eq({ rows[1].status, rows[1].markColor, rows[1].subText },
-      { "blocked", 1, "blocked 4m · since 11:58 · to review since 09:30 · acme-api" })
+      { "blocked", 1, "blocked 4m · since 11:58 · bookmarked since 09:30 · acme-api" })
     h.eq({ rows[2].status, rows[2].markColor, rows[2].subText },
-      { "idle", 3, "idle 2h · to review since 10:02 · initech-reports" })
+      { "idle", 3, "idle 2h · bookmarked since 10:02 · initech-reports" })
   end,
 
   rows_without_a_mark_have_no_mark_color = function()

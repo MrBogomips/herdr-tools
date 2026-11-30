@@ -15,46 +15,43 @@ end
 
 return {
   toggle_marks_any_agent_in_the_first_color_with_the_time_and_its_completion_counter = function()
-    for _, status in ipairs({ "idle", "working", "blocked", "unknown" }) do
-      local marks, seen = review.toggle({}, {}, agent("w1:p1", status, 7), status, 1000)
+    for _, status in ipairs({ "idle", "working", "blocked", "done", "unknown" }) do
+      local marks = review.toggle({}, agent("w1:p1", status, 7), 1000)
       h.eq(marks, { ["w1:p1"] = { at = 1000, completion = 7, color = 1 } }, status)
-      h.eq(seen, {}, status)
     end
   end,
 
   toggle_marks_an_agent_without_a_completion_counter_from_zero = function()
-    local marks = review.toggle({}, {}, agent("w1:p1", "idle", nil), "idle", 1000)
+    local marks = review.toggle({}, agent("w1:p1", "idle", nil), 1000)
     h.eq(marks, { ["w1:p1"] = { at = 1000, completion = 0, color = 1 } })
   end,
 
-  toggle_on_a_done_agent_not_seen_also_marks_it_seen = function()
-    local marks, seen = review.toggle({}, { ["w2:p1"] = 3 }, agent("w1:p1", "done", 9), "done", 1000)
+  toggle_returns_only_the_marks = function()
+    local marks, other = review.toggle({}, agent("w1:p1", "done", 9), 1000)
     h.eq(marks, { ["w1:p1"] = { at = 1000, completion = 9, color = 1 } })
-    h.eq(seen, { ["w1:p1"] = 9, ["w2:p1"] = 3 })
+    h.eq(other, nil, "a bookmark never touches the seen record")
   end,
 
   toggle_moves_a_mark_to_the_next_color_and_keeps_its_time = function()
     local before = { ["w1:p1"] = { at = 5, completion = 7, color = 1 } }
-    local marks = review.toggle(before, {}, agent("w1:p1", "working", 8), "working", 1000)
+    local marks = review.toggle(before, agent("w1:p1", "working", 8), 1000)
     h.eq(marks, { ["w1:p1"] = { at = 5, completion = 7, color = 2 } })
-    marks = review.toggle(marks, {}, agent("w1:p1", "working", 8), "working", 1000)
+    marks = review.toggle(marks, agent("w1:p1", "working", 8), 1000)
     h.eq(marks, { ["w1:p1"] = { at = 5, completion = 7, color = 3 } })
   end,
 
   toggle_on_the_last_color_removes_the_mark_whatever_its_status = function()
     local before = { ["w1:p1"] = { at = 5, completion = 7, color = 3 }, ["w2:p1"] = { at = 6, completion = 1, color = 1 } }
-    local marks = review.toggle(before, {}, agent("w1:p1", "working", 8), "working", 1000)
+    local marks = review.toggle(before, agent("w1:p1", "working", 8), 1000)
     h.eq(marks, { ["w2:p1"] = { at = 6, completion = 1, color = 1 } })
   end,
 
-  toggle_never_changes_its_inputs = function()
+  toggle_never_changes_its_input = function()
     local marks = { ["w1:p1"] = { at = 5, completion = 7, color = 1 } }
-    local seen = { ["w1:p1"] = 2 }
-    local marksBefore, seenBefore = copy(marks), copy(seen)
-    review.toggle(marks, seen, agent("w2:p1", "done", 9), "done", 1000)
-    review.toggle(marks, seen, agent("w1:p1", "idle", 7), "idle", 1000)
+    local marksBefore = copy(marks)
+    review.toggle(marks, agent("w2:p1", "done", 9), 1000)
+    review.toggle(marks, agent("w1:p1", "idle", 7), 1000)
     h.eq(marks, marksBefore)
-    h.eq(seen, seenBefore)
   end,
 
   prune_keeps_listed_panes_whose_counter_did_not_go_back = function()

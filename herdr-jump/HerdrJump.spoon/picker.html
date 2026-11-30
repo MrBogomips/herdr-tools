@@ -4,7 +4,7 @@
      while it is open.
      Messages to Hammerspoon go through the "herdrJump" port: jump, close, order, review.
      The arrows move over every row; with ⌥ over top-level rows, with ⇧ over the waiting ones.
-     The bookmark after a title marks the agent to review, moves the mark to the next color, or
+     The bookmark after a title bookmarks the agent, moves the mark to the next color, or
      clears it after the last: a click on it, or on the selected row Space (while the filter is
      empty) or ⌘R. -->
 <html>
@@ -91,12 +91,12 @@ function nextIndex(rows, from, step, mode) {
   return from;
 }
 
-// What the bookmark of a row does, with `count` mark colors: "to review" marks an unmarked row in
-// the first color, "next color" moves a marked one on, "reviewed" clears it from the last color.
+// What the bookmark of a row does, with `count` mark colors: "bookmark" marks an unmarked row in
+// the first color, "next color" moves a marked one on, "remove" clears it from the last color.
 function reviewAction(row, count) {
   const mark = row.mark || 0;
-  if (mark === 0) return "to review";
-  return mark < count ? "next color" : "reviewed";
+  if (mark === 0) return "bookmark";
+  return mark < count ? "next color" : "remove";
 }
 
 // Whether a keydown marks the selected row: ⌘R always; Space alone while the filter is empty
@@ -146,7 +146,7 @@ function bookmark(mark) {
 }
 
 const TIPS = {
-  "to review": "To review (Space or ⌘R)", "next color": "Next color (Space or ⌘R)", reviewed: "Reviewed (Space or ⌘R)",
+  bookmark: "Bookmark (Space or ⌘R)", "next color": "Next color (Space or ⌘R)", remove: "Remove bookmark (Space or ⌘R)",
 };
 
 // The bookmark after a title, a button that marks, changes the color or clears.

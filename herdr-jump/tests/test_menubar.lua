@@ -13,7 +13,7 @@ return {
         { status = "unknown", glyph = "?", meaning = "unknown" },
         { status = "idle", glyph = "○", meaning = "idle" },
         { status = "working", glyph = "◐", meaning = "working" },
-        { status = "mark", glyph = "", meaning = "to review" },
+        { status = "mark", glyph = "", meaning = "bookmark" },
       },
     })
     h.eq(bar.legend("name").hint, "Sorted by name · Tab: FIFO, LIFO · ⌥↑↓ masters · ⇧↑↓ waiting")
@@ -44,7 +44,7 @@ return {
         { title = "unknown", status = "unknown" },
         { title = "idle", status = "idle" },
         { title = "working", status = "working" },
-        { title = "to review: pink, yellow, teal" },
+        { title = "bookmark: pink, yellow, teal" },
       } },
     })
   end,
@@ -82,7 +82,7 @@ return {
       { text = "Initech", subText = "idle 2h", paneId = "w1:p1", status = "idle", age = "2h", markColor = 2 },
     }
     h.eq(bar.menu(rows, nil, "fifo")[1],
-      { title = "Initech · 2h · to review (yellow)", tooltip = "idle 2h", paneId = "w1:p1", status = "idle" })
+      { title = "Initech · 2h · bookmarked (yellow)", tooltip = "idle 2h", paneId = "w1:p1", status = "idle" })
   end,
 
   the_marks_have_names = function()
