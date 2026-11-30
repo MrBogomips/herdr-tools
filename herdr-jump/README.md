@@ -148,7 +148,20 @@ restarts (its pane ids are reused; a restart goes unnoticed on an agent that nev
 
 ## Sub-sessions
 
-A tab is a family: its first unnamed agent, in the order of the pane layout (top left first), is the
+A declared parent wins over every rule below. A tool that starts an agent in a pane can name the
+agent's master by writing a pane token on that pane, with the master's pane id:
+
+```sh
+herdr pane report-metadata <child pane> --source <tool> --token parent_pane=<master pane>
+```
+
+session-hub 0.8.0 and later does it for each child it starts in Herdr. The agent is then a sub-session of the agent
+whose pane the token names, wherever its own pane is (another tab included). When that agent is a
+sub-session itself, the child goes under its master: one level only. A token that names no listed
+agent counts for nothing. Herdr drops the tokens when its server restarts, together with the pane
+ids, so a stale token cannot survive.
+
+Without a declared parent, a tab is a family: its first unnamed agent, in the order of the pane layout (top left first), is the
 master, and every other agent of the tab is a sub-session of it, however its pane was opened. An
 agent started with `herdr agent start <name>` (as session-hub does, or a script of yours) gets a
 Herdr name, its master has none, so a named agent is never a master: a named helper in the first

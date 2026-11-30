@@ -115,7 +115,19 @@ in attesa (`since 09:41`). L'ordine della coda deriva dal contatore delle modifi
 
 ## Sottosessioni
 
-Ogni scheda è una famiglia. Il suo primo agente senza nome, nell'ordine del layout dei pannelli
+Un genitore dichiarato ha la precedenza. Uno strumento che avvia un agente in un pannello può
+indicarne il master scrivendo su quel pannello un token con l'id del pannello del master, come fa
+session-hub (dalla 0.8.0) per ogni figlio che avvia in Herdr:
+
+```sh
+herdr pane report-metadata <pannello figlio> --source <strumento> --token parent_pane=<pannello master>
+```
+
+L'agente appartiene allora all'agente del pannello indicato, ovunque sia il suo pannello; se quello è
+a sua volta una sottosessione, il figlio va sotto il suo master, quindi l'annidamento resta di un solo
+livello. Herdr elimina i token quando il server si riavvia, insieme agli id dei pannelli.
+
+Senza un genitore dichiarato, ogni scheda è una famiglia. Il suo primo agente senza nome, nell'ordine del layout dei pannelli
 (dall'alto a sinistra), è il master, e tutti gli altri agenti della scheda sono sue sottosessioni, in
 qualunque modo sia stato aperto il loro pannello:
 
