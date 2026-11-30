@@ -115,19 +115,16 @@ in attesa (`since 09:41`). L'ordine della coda deriva dal contatore delle modifi
 
 ## Sottosessioni
 
-Quando un agente avvia degli aiutanti con `herdr agent start <name>`, ogni aiutante riceve un nome
-in Herdr, mentre l'agente stesso non ne ha. herdr-jump associa le sottosessioni al rispettivo master
-seguendo queste regole:
+Ogni scheda è una famiglia. Il suo primo agente senza nome, nell'ordine del layout dei pannelli
+(dall'alto a sinistra), è il master, e tutti gli altri agenti della scheda sono sue sottosessioni, in
+qualunque modo sia stato aperto il loro pannello:
 
-- Nella stessa scheda, gli agenti con un nome appartengono all'unico agente senza nome di quella
-  scheda.
-- In una scheda a parte, un aiutante appartiene all'unico agente senza nome dello stesso workspace
-  la cui cartella contiene quella dell'aiutante.
-- Se `herdr agent start` va in timeout e l'aiutante parte senza nome, il master è l'unico agente
-  senza nome della scheda il cui pannello non ha etichetta (session-hub etichetta il pannello
-  dell'aiutante); in caso contrario, il master è l'agente senza nome più vecchio della scheda, purché
-  la sua cartella contenga quelle di tutti gli altri.
-- In tutti gli altri casi ambigui l'agente resta al primo livello.
+- Un agente avviato con `herdr agent start <name>`, come fa session-hub, riceve un nome in Herdr,
+  mentre il suo master non ne ha. Un agente con un nome non è mai un master, quindi un aiutante con
+  nome nel primo pannello appartiene comunque all'agente senza nome accanto a lui.
+- In una scheda con soli agenti con nome (aiutanti in schede a parte), ogni aiutante appartiene
+  all'unico master dello stesso workspace la cui cartella contiene quella dell'aiutante; altrimenti
+  resta al primo livello.
 
 | Dove | Comportamento |
 | --- | --- |
@@ -215,7 +212,7 @@ spoon.HerdrJump:start()
   una scheda specifica.
 - Il contatore nella barra dei menu può avere un ritardo fino a `pollSeconds` secondi; l'elenco
   interroga di nuovo Herdr ogni volta che lo apri.
-- Un agente a cui assegni un nome manualmente, in una scheda che ospita anche un agente senza nome,
-  compare come sua sottosessione.
+- Due agenti indipendenti affiancati nella stessa scheda compaiono come master e sottosessione;
+  tienili in schede separate per vederli distinti.
 
 [Installazione](/herdr-tools/it/install/#herdr-jump) · [README completo su GitHub](https://github.com/MrBogomips/herdr-tools/tree/main/herdr-jump)

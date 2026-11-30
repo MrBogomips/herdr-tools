@@ -112,17 +112,15 @@ Wait times appear as `12m`, `1h 5m` or `2d 3h`, alongside the start time for wai
 
 ## Sub-sessions
 
-When an agent starts helpers with `herdr agent start <name>`, each helper gets a Herdr name while
-the agent itself has none. herdr-jump matches sub-sessions to their master using these rules:
+Each tab is treated as a family. Its first unnamed agent, in pane layout order (top left first), is
+the master, and every other agent in the tab is one of its sub-sessions, however its pane was opened:
 
-- In the same tab, named agents belong to the only unnamed agent in that tab.
-- In a separate tab, a helper belongs to the only unnamed agent in the same workspace whose folder
-  contains the helper's folder.
-- If `herdr agent start` times out and a helper comes up unnamed, the only unnamed agent in the tab
-  whose pane has no label is treated as the master (session-hub labels the helper's pane); failing
-  that, the oldest unnamed agent in the tab is the master if its folder contains the folders of all
-  the others.
-- Any other ambiguous case stays at the top level.
+- An agent started with `herdr agent start <name>`, as session-hub does, gets a Herdr name, while
+  its master has none. A named agent is never a master, so a named helper in the first pane still
+  belongs to the unnamed agent next to it.
+- In a tab of named agents only (helpers in tabs of their own), each helper belongs to the only
+  master in the same workspace whose folder contains the helper's folder; otherwise it stays at the
+  top level.
 
 | Context | Behaviour |
 | --- | --- |
@@ -209,6 +207,7 @@ spoon.HerdrJump:start()
   selecting a specific tab.
 - The menu bar count can lag by up to `pollSeconds`; the picker queries Herdr fresh whenever it
   opens.
-- An agent you name manually in a tab that also has an unnamed agent is listed as its sub-session.
+- Two independent agents split side by side in one tab are listed as master and sub-session; keep
+  them in separate tabs to list them apart.
 
 [Install](/herdr-tools/install/#herdr-jump) · [Full README on GitHub](https://github.com/MrBogomips/herdr-tools/tree/main/herdr-jump)
