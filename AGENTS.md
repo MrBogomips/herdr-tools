@@ -47,6 +47,9 @@ own with `herdr plugin install MrBogomips/herdr-tools/<plugin>`.
   and Terminal have a tab-selecting adapter; check a new one's AppleScript with `osacompile` (no
   Automation prompt) before a live jump. `hs -q -c 'return spoon.HerdrJump:diagnostics()'` shows what
   the running Spoon found.
+- Sub-sessions (family.lua) rely on `herdr agent list` listing agents in pane layout order (top left
+  first). On a new Herdr version, check it on a throwaway server: split panes, `herdr pane swap`, and
+  the order must follow the swap (`.work/herdr-sandbox/order-probe.sh` locally).
 - Listed in the root README "Companions" table. Not released by `herdr-publish`: it ships with `main`;
   an annotated tag `herdr-jump-vX.Y.Z` only when the user asks (`install.sh --ref` pins one).
 - Live check: Hammerspoon loads the Spoon through `~/.hammerspoon/Spoons/HerdrJump.spoon`, a symlink to
