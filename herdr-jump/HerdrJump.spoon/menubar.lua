@@ -7,7 +7,7 @@
 
 local M = {}
 
--- The names of the bookmark colors an agent marked to review can have, in the order of
+-- The names of the bookmark colors a bookmarked agent can have, in the order of
 -- attention.MARK_COLORS.
 M.MARK_NAMES = { "pink", "yellow", "teal" }
 
@@ -20,7 +20,7 @@ local MEANING = { done = "done, not seen" }
 -- The picker's keys besides Tab, shown after the order: arrows with a modifier.
 local NAV_HINT = "⌥↑↓ masters · ⇧↑↓ waiting"
 -- The legend's last part: the bookmark of a marked agent, which the page draws itself.
-local MARK_PART = { status = "mark", glyph = "", meaning = "to review" }
+local MARK_PART = { status = "mark", glyph = "", meaning = "bookmark" }
 
 -- The menu bar title, shown next to the icon: the count when something waits, nothing otherwise.
 -- With an error the count is unknown, which must not look like "nothing waits".
@@ -96,7 +96,7 @@ function M.new(attention)
     for i, row in ipairs(rows) do
       local title = row.age and (row.text .. " · " .. row.age) or row.text
       if row.markColor then
-        title = ("%s · to review (%s)"):format(title, M.MARK_NAMES[row.markColor])
+        title = ("%s · bookmarked (%s)"):format(title, M.MARK_NAMES[row.markColor])
       end
       items[i] = { title = title, tooltip = row.subText, paneId = row.paneId, status = row.status, indent = row.depth }
     end

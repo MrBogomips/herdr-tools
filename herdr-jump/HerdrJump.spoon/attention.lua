@@ -6,9 +6,9 @@
 -- "seen" maps a pane_id to the completion_seq the user has already looked at.
 -- "times" maps a pane_id to how long its current state has lasted and when it began, as
 -- since.describe() says it: { age = "12m", clock = "09:41" }.
--- "marked" maps a pane_id the user marked to review to when, as review.describe() says it:
+-- "marked" maps a pane_id the user bookmarked to when, as review.describe() says it:
 -- { at = epoch seconds, clock = "10:02" }. A mark never changes the status; it ranks an idle
--- agent between done and unknown, by mark time, and adds "to review since" to its row.
+-- agent between done and unknown, by mark time, and adds "bookmarked since" to its row.
 
 local M = {}
 
@@ -29,7 +29,7 @@ M.COLOR = {
   idle = { red = 0.56, green = 0.56, blue = 0.58, alpha = 1 },
   working = { red = 0.04, green = 0.52, blue = 1.0, alpha = 1 },
 }
--- The bookmark colors of an agent marked to review, in the order ⌘R cycles them (review.lua). Not
+-- The bookmark colors of a bookmarked agent, in the order ⌘R cycles them (review.lua). Not
 -- status colors: icon.badges() draws one icon per entry of COLOR.
 M.MARK_COLORS = {
   { red = 1.0, green = 0.22, blue = 0.37, alpha = 1 },
@@ -270,20 +270,20 @@ function M.sameSeen(a, b)
   return true
 end
 
--- What a master's row says about its sub-sessions: how many, how many wait, how many to review.
+-- What a master's row says about its sub-sessions: how many, how many wait, how many are bookmarked.
 local function summary(pane, byPane, seen, fam, marked)
   local children = fam.childrenOf[pane]
   if children == nil then
     return nil
   end
-  local waits, toReview = { blocked = 0, done = 0 }, 0
+  local waits, bookmarked = { blocked = 0, done = 0 }, 0
   for _, child in ipairs(children) do
     local status = byPane[child] and M.status(byPane[child], seen)
     if waits[status] then
       waits[status] = waits[status] + 1
     end
     if byPane[child] and marked[child] then
-      toReview = toReview + 1
+      bookmarked = bookmarked + 1
     end
   end
   local parts = { ("+%d sub"):format(#children) }
@@ -292,8 +292,8 @@ local function summary(pane, byPane, seen, fam, marked)
       parts[#parts + 1] = ("%d %s"):format(waits[status], status)
     end
   end
-  if toReview > 0 then
-    parts[#parts + 1] = ("%d to review"):format(toReview)
+  if bookmarked > 0 then
+    parts[#parts + 1] = ("%d bookmarked"):format(bookmarked)
   end
   return table.concat(parts, " · ")
 end
@@ -303,7 +303,7 @@ end
 -- With a family (family.of()), sub-sessions follow their master at depth 1 (the caller indents
 -- them), and the master's subText sums them up; `flat` keeps one list and names the master in the
 -- subText instead. A marked agent's row has markColor (1 to #MARK_COLORS) and says since when it is
--- to review.
+-- bookmarked.
 function M.rows(agents, seen, order, times, fam, flat, marked)
   times = times or {}
   local byPane = {}
@@ -323,7 +323,7 @@ function M.rows(agents, seen, order, times, fam, flat, marked)
     end
     local mark = marked[agent.pane_id]
     if mark then
-      parts[#parts + 1] = "to review since " .. mark.clock
+      parts[#parts + 1] = "bookmarked since " .. mark.clock
     end
     parts[#parts + 1] = folder(agent.cwd)
     local master = fam and fam.parentOf[agent.pane_id]

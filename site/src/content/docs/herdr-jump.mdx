@@ -19,7 +19,7 @@ Read [what the installer does](#one-line-to-install-the-same-line-to-update), or
 curl -fsSL https://raw.githubusercontent.com/MrBogomips/herdr-tools/main/herdr-jump/install.sh | sh
 ```
 
-![The agents picker: two blocked agents with orange pause icons at the top, with shortcuts ⌘1 and ⌘2, followed by two finished agents with green check marks, ⌘3 and ⌘4, each with an outlined bookmark after its title. Next is an idle agent with a pink bookmark marked to review since 12:37, then a working agent coordinating a release with an outlined bookmark and its three sub-sessions on compact indented lines below it: a finished one with ⌘5, an idle one with a yellow bookmark, and a working one. Below that is a working agent marked with a teal bookmark. A footer line explains the icons, the three bookmark colours, the active sort order and the arrow keys.](../../../../herdr-jump/docs/picker.png "The picker (⌃⌥⌘A, from any app): blocked first, then done, ordered oldest first within each group with a ⌘ shortcut; next come agents marked to review (pink, yellow or teal bookmark), with sub-sessions under their master. Press Tab to sort newest first or by name.")
+![The agents picker: two blocked agents with orange pause icons at the top, with shortcuts ⌘1 and ⌘2, followed by two finished agents with green check marks, ⌘3 and ⌘4, each with an outlined bookmark after its title. Next is an idle agent with a pink bookmark, bookmarked since 16:19, then a working agent coordinating a release with an outlined bookmark and its three sub-sessions on compact indented lines below it: a finished one with ⌘5, an idle one with a yellow bookmark, and a working one. Below that is a working agent marked with a teal bookmark. A footer line explains the icons, the three bookmark colours, the active sort order and the arrow keys.](../../../../herdr-jump/docs/picker.png "The picker (⌃⌥⌘A, from any app): blocked first, then done, ordered oldest first within each group with a ⌘ shortcut; next come the idle agents you bookmarked (pink, yellow or teal), with sub-sessions under their master. Press Tab to sort newest first or by name.")
 
 ## Run five agents. Serve them in turn.
 
@@ -45,10 +45,10 @@ its pane when you press Enter.
     The other agents of a tab appear indented beneath its first one. Finished sub-sessions stay
     quiet and out of the count; any sub-session waiting on a permission still alerts you.
   </Card>
-  <Card title="Seen, not reviewed">
-    A finished agent you have looked at becomes idle. Click its bookmark, or press
-    <kbd>Space</kbd>, to keep it "to review" above other idle agents; click again for yellow, then
-    teal, to tell your marks apart.
+  <Card title="Bookmarks to remember">
+    Click an agent's bookmark, or press <kbd>Space</kbd>, to remember it: to review, to answer, to
+    close later. Click again for yellow, then teal, to tell your bookmarks apart. A bookmark never
+    changes the agent's status and stays until you clear it.
   </Card>
   <Card title="Back and forth">
     <kbd>⌃⌥⌘I</kbd> brings your terminal to the front, restoring the window you last used; press it
@@ -65,7 +65,7 @@ its pane when you press Enter.
 | <kbd>⌃⌥⌘I</kbd> | Activates the terminal running Herdr, preserving its focused pane. Pressed from the terminal, switches back to the previous app. |
 | <kbd>⌥↑</kbd> <kbd>⌥↓</kbd> in the picker | Moves across masters and agents without sub-sessions only; sub-sessions remain visible but are skipped. |
 | <kbd>⇧↑</kbd> <kbd>⇧↓</kbd> in the picker | Moves across waiting agents only (blocked or done), including sub-sessions and agents beyond the ninth. |
-| <kbd>Space</kbd> (filter empty), <kbd>⌘R</kbd> or the bookmark in the picker | Marks any agent to review in pink, then cycles the bookmark through yellow and teal before clearing it. While idle, a marked agent ranks above unmarked idle agents; the bookmark persists while it works. |
+| <kbd>Space</kbd> (filter empty), <kbd>⌘R</kbd> or the bookmark in the picker | Bookmarks any agent in pink, whatever its status, then cycles the bookmark through yellow and teal before clearing it. A bookmark never changes the status; while idle, a bookmarked agent ranks above the other idle agents. |
 | <kbd>Tab</kbd> in the picker | Cycles the sort order: FIFO (default), LIFO, then by name. Any filter text you typed is kept. |
 
 Both global shortcuts can be changed; see [Configure](#configure).
@@ -93,7 +93,7 @@ Click the menu bar icon to open the same agent list as a menu, along with **Sort
 and **Diagnostics** (which displays the `herdr` binary, socket and terminal that herdr-jump found,
 ready to copy).
 
-![The menu bar drop-down showing fictional agents: two blocked, two done, and an idle agent marked to review; a working agent coordinating a release with its three sub-sessions indented below it (including an idle one marked to review); and another working agent still marked to review. Each entry shows its status icon and wait time, and marked agents end with to review and their bookmark colour. At the bottom are the Sort by, Legend and Diagnostics submenus.](../../../../herdr-jump/docs/menu.png)
+![The menu bar drop-down showing fictional agents: two blocked, two done, and an idle agent bookmarked; a working agent coordinating a release with its three sub-sessions indented below it (including an idle one bookmarked); and another working agent still bookmarked. Each entry shows its status icon and wait time, and bookmarked agents end with bookmarked and their bookmark colour. At the bottom are the Sort by, Legend and Diagnostics submenus.](../../../../herdr-jump/docs/menu.png)
 
 ## Symbols
 

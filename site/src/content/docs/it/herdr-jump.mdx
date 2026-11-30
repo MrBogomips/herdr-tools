@@ -19,7 +19,7 @@ oppure parti dai [casi d'uso](#cinque-agenti-uno-alla-volta).
 curl -fsSL https://raw.githubusercontent.com/MrBogomips/herdr-tools/main/herdr-jump/install.sh | sh
 ```
 
-![L'elenco degli agenti: in cima due agenti bloccati con l'icona arancione di pausa e le scorciatoie ⌘1 e ⌘2, poi due agenti finiti con il segno di spunta verde, ⌘3 e ⌘4, ciascuno con un segnalibro vuoto dopo il titolo. Segue un agente inattivo con un segnalibro rosa, da rivedere dalle 12:37, poi un agente al lavoro che coordina una release, con un segnalibro vuoto e tre sottosessioni rientrate su righe compatte subito sotto: una finita con ⌘5, una inattiva con un segnalibro giallo e una al lavoro. Più sotto, un altro agente al lavoro con un segnalibro verde acqua. Una riga in fondo spiega le icone, i tre colori dei segnalibri, l'ordinamento attivo e i tasti freccia.](../../../../../herdr-jump/docs/picker.png "L'elenco (⌃⌥⌘A, da qualsiasi app): prima i bloccati, poi i finiti, dal più vecchio in ciascun gruppo e ognuno con la propria scorciatoia ⌘; poi gli agenti da rivedere (segnalibro rosa, giallo o verde acqua), con le sottosessioni sotto il rispettivo master. Tab ordina dal più recente o per nome.")
+![L'elenco degli agenti: in cima due agenti bloccati con l'icona arancione di pausa e le scorciatoie ⌘1 e ⌘2, poi due agenti finiti con il segno di spunta verde, ⌘3 e ⌘4, ciascuno con un segnalibro vuoto dopo il titolo. Segue un agente inattivo con un segnalibro rosa, messo alle 16:19, poi un agente al lavoro che coordina una release, con un segnalibro vuoto e tre sottosessioni rientrate su righe compatte subito sotto: una finita con ⌘5, una inattiva con un segnalibro giallo e una al lavoro. Più sotto, un altro agente al lavoro con un segnalibro verde acqua. Una riga in fondo spiega le icone, i tre colori dei segnalibri, l'ordinamento attivo e i tasti freccia.](../../../../../herdr-jump/docs/picker.png "L'elenco (⌃⌥⌘A, da qualsiasi app): prima i bloccati, poi i finiti, dal più vecchio in ciascun gruppo e ognuno con la propria scorciatoia ⌘; poi gli agenti inattivi con un segnalibro (rosa, giallo o verde acqua), con le sottosessioni sotto il rispettivo master. Tab ordina dal più recente o per nome.")
 
 ## Cinque agenti, uno alla volta
 
@@ -46,10 +46,11 @@ ciascuno e ti porta al pannello dell'agente premendo Invio.
     Gli altri agenti di una scheda compaiono rientrati sotto il primo. Le sottosessioni finite
     restano silenziose e fuori dal conteggio; una in attesa di un permesso ti avvisa comunque.
   </Card>
-  <Card title="Visto, non rivisto">
-    Un agente finito che hai già guardato diventa inattivo. Fai clic sul suo segnalibro, o premi
-    <kbd>Space</kbd>, per tenerlo "da rivedere" sopra gli altri agenti inattivi; un altro clic
-    cambia il colore in giallo e poi in verde acqua, per distinguere i segnalibri.
+  <Card title="Segnalibri per ricordare">
+    Fai clic sul segnalibro di un agente, o premi <kbd>Space</kbd>, per ricordartene: da rivedere,
+    a cui rispondere, da chiudere più tardi. Un altro clic cambia il colore in giallo e poi in verde
+    acqua, per distinguere i segnalibri. Il segnalibro non cambia mai lo stato dell'agente e resta
+    finché non lo togli.
   </Card>
   <Card title="Avanti e indietro">
     <kbd>⌃⌥⌘I</kbd> porta in primo piano il terminale, sulla finestra che hai usato per ultima;
@@ -66,7 +67,7 @@ ciascuno e ti porta al pannello dell'agente premendo Invio.
 | <kbd>⌃⌥⌘I</kbd> | Porta in primo piano il terminale in cui gira Herdr, sul pannello attivo. Premuto dal terminale, torna all'app precedente. |
 | <kbd>⌥↑</kbd> <kbd>⌥↓</kbd> nell'elenco | Scorre solo i master e gli agenti senza sottosessioni; le sottosessioni restano visibili, senza essere selezionate. |
 | <kbd>⇧↑</kbd> <kbd>⇧↓</kbd> nell'elenco | Scorre solo gli agenti in attesa (bloccati o finiti), sottosessioni comprese e anche oltre il nono. |
-| <kbd>Space</kbd> (filtro vuoto), <kbd>⌘R</kbd> o il segnalibro nell'elenco | Segna un agente "da rivedere" in rosa; ripetendo l'azione il segnalibro passa al giallo, poi al verde acqua e infine scompare. Quando l'agente è inattivo, resta sopra gli altri inattivi; il segnalibro rimane anche mentre lavora. |
+| <kbd>Space</kbd> (filtro vuoto), <kbd>⌘R</kbd> o il segnalibro nell'elenco | Mette un segnalibro rosa su qualsiasi agente, in qualunque stato; ripetendo l'azione il segnalibro passa al giallo, poi al verde acqua e infine scompare. Il segnalibro non cambia mai lo stato; quando l'agente è inattivo, resta sopra gli altri inattivi. |
 | <kbd>Tab</kbd> nell'elenco | Cambia l'ordinamento in sequenza: FIFO (default), LIFO e per nome. Il filtro digitato rimane. |
 
 Puoi cambiare entrambe le scorciatoie globali: vedi [Configurazione](#configurazione).
@@ -95,7 +96,7 @@ Fai clic sull'icona nella barra dei menu per aprire lo stesso elenco a tendina, 
 **Sort by**, **Legend** e **Diagnostics** (che mostra il binario `herdr`, il socket e il terminale
 individuati da herdr-jump, pronti da copiare).
 
-![Il menu a tendina della barra dei menu con agenti di fantasia: due bloccati, due finiti e uno inattivo segnato da rivedere; un agente al lavoro che coordina una release, con tre sottosessioni rientrate subito sotto (tra cui una inattiva segnata da rivedere) e un altro agente al lavoro ancora segnato da rivedere. Ogni voce mostra l'icona di stato e il tempo di attesa, mentre gli agenti segnati terminano con to review e il colore del segnalibro. In fondo ci sono i sottomenu Sort by, Legend e Diagnostics.](../../../../../herdr-jump/docs/menu.png)
+![Il menu a tendina della barra dei menu con agenti di fantasia: due bloccati, due finiti e uno inattivo con un segnalibro; un agente al lavoro che coordina una release, con tre sottosessioni rientrate subito sotto (tra cui una inattiva con un segnalibro) e un altro agente al lavoro ancora con un segnalibro. Ogni voce mostra l'icona di stato e il tempo di attesa, mentre gli agenti con un segnalibro terminano con bookmarked e il colore del segnalibro. In fondo ci sono i sottomenu Sort by, Legend e Diagnostics.](../../../../../herdr-jump/docs/menu.png)
 
 ## Simboli
 

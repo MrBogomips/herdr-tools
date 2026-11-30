@@ -109,7 +109,7 @@ return {
     local agents = hub("idle", "idle", "working")
     local marked = { ["w1:p2"] = { at = 5, clock = "10:00", color = 1 }, ["w1:p3"] = { at = 6, clock = "10:01", color = 1 } }
     local rows = attention.rows(agents, {}, "fifo", {}, family.of(agents), nil, marked)
-    h.eq(rows[2].subText, "idle · hub · +2 sub · 2 to review")
+    h.eq(rows[2].subText, "idle · hub · +2 sub · 2 bookmarked")
   end,
 
   a_marked_child_ranks_by_mark_time_in_a_flat_list = function()

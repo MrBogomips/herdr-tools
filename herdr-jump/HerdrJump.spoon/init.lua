@@ -9,7 +9,7 @@ local obj = {}
 obj.__index = obj
 
 obj.name = "HerdrJump"
-obj.version = "0.12.0"
+obj.version = "0.13.0"
 obj.author = "Giovanni Costagliola"
 obj.homepage = "https://github.com/MrBogomips/herdr-tools/tree/main/herdr-jump"
 obj.license = "MIT - https://opensource.org/licenses/MIT"
@@ -110,7 +110,7 @@ function obj:init()
   self.err = nil
   self.seen = {}
   self.since = {}
-  -- The agents marked to review (review.lua).
+  -- The agents the user bookmarked (review.lua).
   self.marks = {}
   -- Whether the last agent list read worked: a change seen after a gap only has an approximate time.
   self.lastPollOk = false
@@ -641,9 +641,9 @@ end
 
 --- HerdrJump:toggleReview(paneId)
 --- Method
---- Marks the agent to review, moves its mark to the next color, or clears it after the last one: the
---- picker's bookmark, Space (filter empty) and ⌘R. Any agent can be marked; a done one counts as seen then. The mark stays
---- while the agent works.
+--- Bookmarks the agent, moves its bookmark to the next color, or clears it after the last one: the
+--- picker's bookmark, Space (filter empty) and ⌘R. Any agent can be bookmarked, whatever its status,
+--- and bookmarking never changes the status: the bookmark is a reminder the user sets and clears.
 function obj:toggleReview(paneId)
   local found
   for _, agent in ipairs(self.agents) do
@@ -655,9 +655,7 @@ function obj:toggleReview(paneId)
     self.logger.w("review: no agent in pane " .. tostring(paneId))
     return
   end
-  local marks, seen = review.toggle(self.marks, self.seen, found, attention.status(found, self.seen), os.time())
-  self:_setMarks(marks)
-  self:_setSeen(seen)
+  self:_setMarks(review.toggle(self.marks, found, os.time()))
   self:_render()
 end
 

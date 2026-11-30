@@ -1,11 +1,12 @@
--- The agents the user marked "to review": seen, maybe left, but not reviewed yet.
+-- The agents the user bookmarked: a reminder the user sets and clears, never tied to the status.
 -- Pure Lua: no hs.* calls, so it runs under plain Lua in the tests.
 --
 -- A record maps a pane_id to { at = epoch seconds of the marking, completion = the agent's
--- completion_seq then (0 when it had none), color = 1 to COLORS }. Any agent can be marked; each
--- toggle moves the mark to the next color, and past the last one clears it. A mark stays while the
--- agent works; it goes when the user clears it, when the pane is gone, or when Herdr restarted (its
--- counters start over and pane ids are reused).
+-- completion_seq then (0 when it had none), color = 1 to COLORS }. Any agent can be marked, whatever
+-- its status, and marking never changes the status; each toggle moves the mark to the next color,
+-- and past the last one clears it. A mark goes only when the user clears it, when the pane is gone,
+-- or when Herdr restarted (its counters start over and pane ids are reused, so the mark would land
+-- on another agent).
 
 local M = {}
 
@@ -20,25 +21,21 @@ local function copy(record)
   return out
 end
 
--- New marks and seen records after the user toggles an agent whose status is `status`: an
--- unmarked agent is marked now in the first color, and a done one counts as seen too; a marked one
--- moves to the next color, keeping its time, or is unmarked after the last color.
-function M.toggle(marks, seen, agent, status, now)
+-- New marks after the user toggles an agent: an unmarked agent is marked now in the first color; a
+-- marked one moves to the next color, keeping its time, or is unmarked after the last color.
+function M.toggle(marks, agent, now)
   local pane = agent.pane_id
-  local newMarks, newSeen = copy(marks), copy(seen)
+  local newMarks = copy(marks)
   local mark = marks[pane]
   local color = mark and mark.color
   if mark == nil then
     newMarks[pane] = { at = now, completion = agent.completion_seq or 0, color = 1 }
-    if status == "done" and agent.completion_seq ~= nil then
-      newSeen[pane] = agent.completion_seq
-    end
   elseif color < M.COLORS then
     newMarks[pane] = { at = mark.at, completion = mark.completion, color = color + 1 }
   else
     newMarks[pane] = nil
   end
-  return newMarks, newSeen
+  return newMarks
 end
 
 -- The marks of the listed agents whose completion counter did not go backwards (no counter reads 0).
