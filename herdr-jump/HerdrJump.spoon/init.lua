@@ -9,7 +9,7 @@ local obj = {}
 obj.__index = obj
 
 obj.name = "HerdrJump"
-obj.version = "0.10.0"
+obj.version = "0.11.0"
 obj.author = "Giovanni Costagliola"
 obj.homepage = "https://github.com/MrBogomips/herdr-tools/tree/main/herdr-jump"
 obj.license = "MIT - https://opensource.org/licenses/MIT"
@@ -90,8 +90,8 @@ obj.defaultOrder = "fifo"
 
 --- HerdrJump.groupChildren
 --- Variable
---- Whether sub-sessions (agents started with a Herdr name by the unnamed agent of their tab) are
---- listed under their master, indented. false keeps one flat list; a done sub-session still does
+--- Whether sub-sessions (the other agents of a tab, under its first unnamed agent: see the README,
+--- Sub-sessions) are listed under their master, indented. false keeps one flat list; a done sub-session still does
 --- not count either way.
 obj.groupChildren = true
 
@@ -400,7 +400,7 @@ function obj:refresh(onDone)
       self.family = family.none()
       self.lastPollOk = false
     else
-      -- Like an error, a detail (dropped agents, no pane labels) is logged when it starts or changes.
+      -- Like an error, a detail (dropped agents) is logged when it starts or changes.
       if detail and detail ~= self.lastDetail then
         self.logger.w("agent list: " .. detail)
       end

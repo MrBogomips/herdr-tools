@@ -3,7 +3,7 @@ local attention = h.load("attention")
 local family = h.load("family")
 local bar = h.load("menubar").new(attention)
 
--- An agent of `herdr agent list`; `name` makes it a sub-session of the unnamed agent in its tab.
+-- An agent of `herdr agent list`; the first unnamed agent of a tab is the master of the others.
 local function agent(pane, status, seq, fields)
   local a = {
     pane_id = pane, agent_status = status, state_change_seq = seq, completion_seq = seq, focused = false,
