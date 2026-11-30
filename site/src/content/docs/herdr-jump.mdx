@@ -113,8 +113,8 @@ Wait times appear as `12m`, `1h 5m` or `2d 3h`, alongside the start time for wai
 ## Sub-sessions
 
 A declared parent comes first. A tool that starts an agent in a pane can name the agent's master by
-writing a token on that pane with the master's pane id, as session-hub (0.8.0 and later) does for each
-child it starts in Herdr:
+writing a token on that pane with the master's pane id, as session-hub does for each child it starts
+in Herdr:
 
 ```sh
 herdr pane report-metadata <child pane> --source <tool> --token parent_pane=<master pane>
