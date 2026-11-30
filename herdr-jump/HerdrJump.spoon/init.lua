@@ -90,8 +90,8 @@ obj.defaultOrder = "fifo"
 
 --- HerdrJump.groupChildren
 --- Variable
---- Whether sub-sessions (agents started with a Herdr name by the unnamed agent of their tab) are
---- listed under their master, indented. false keeps one flat list; a done sub-session still does
+--- Whether sub-sessions (the other agents of a tab, under its first unnamed agent: see the README,
+--- Sub-sessions) are listed under their master, indented. false keeps one flat list; a done sub-session still does
 --- not count either way.
 obj.groupChildren = true
 

@@ -304,8 +304,8 @@ spoon.HerdrJump:start()
 - iTerm documents its AppleScript support as deprecated; if a future iTerm drops it, a jump falls
   back to activating iTerm.
 - Every agent of a tab is a sub-session of its first unnamed agent: two independent agents you
-  split side by side in one tab are listed as master and sub-session. Keep them in separate tabs to
-  list them apart.
+  split side by side in one tab are listed as master and sub-session, and the second one is not
+  counted when it is done. Keep them in separate tabs to list them apart.
 - The picker grows with the list up to the screen's height, then the list scrolls. It opens on
   the main screen (the one with the focused window).
 

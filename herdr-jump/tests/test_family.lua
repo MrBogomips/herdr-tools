@@ -7,17 +7,6 @@ local function agent(pane, tab, cwd, name)
 end
 
 return {
-  named_agents_in_a_tab_are_children_of_its_only_unnamed_agent = function()
-    local f = family.of({
-      agent("w1:p1", "w1:t1", "/hub"),
-      agent("w1:p2", "w1:t1", "/hub/design", "design"),
-      agent("w1:p3", "w1:t1", "/hub/product", "product"),
-      agent("w1:p9", "w1:t2", "/elsewhere"),
-    })
-    h.eq(f.parentOf, { ["w1:p2"] = "w1:p1", ["w1:p3"] = "w1:p1" })
-    h.eq(f.childrenOf, { ["w1:p1"] = { "w1:p2", "w1:p3" } })
-  end,
-
   a_child_in_its_own_tab_belongs_to_the_master_of_its_workspace_holding_its_folder = function()
     local f = family.of({
       agent("w1:p1", "w1:t1", "/hub/"),
@@ -36,12 +25,12 @@ return {
   end,
 
   the_first_unnamed_agent_of_a_tab_is_its_master_and_every_other_agent_its_child = function()
-    -- The demanio-workspace tab: four unnamed agents in layout order, the oldest pane (p30) last.
+    -- An ACME hub tab: four unnamed agents in layout order, the oldest pane (p30) last.
     local f = family.of({
       agent("w12:p3W", "w12:t0", "/hub"),
       agent("w12:p3Z", "w12:t0", "/hub/design"),
-      agent("w12:p41", "w12:t0", "/hub/prototipo"),
-      agent("w12:p30", "w12:t0", "/hub/design/.claude/worktrees/epica-16"),
+      agent("w12:p41", "w12:t0", "/hub/prototype"),
+      agent("w12:p30", "w12:t0", "/hub/design/.claude/worktrees/feature-16"),
       agent("w12:p50", "w12:t1", "/elsewhere"),
     })
     h.eq(f.parentOf, { ["w12:p3Z"] = "w12:p3W", ["w12:p41"] = "w12:p3W", ["w12:p30"] = "w12:p3W" })

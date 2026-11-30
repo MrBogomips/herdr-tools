@@ -54,7 +54,6 @@ local function byTab(agents)
   local tabs, order = {}, {}
   for _, agent in ipairs(agents) do
     if agent.tab_id ~= nil and tabs[agent.tab_id] == nil then
-      tabs[agent.tab_id] = {}
       order[#order + 1] = agent.tab_id
     end
     add(tabs, agent.tab_id, agent)

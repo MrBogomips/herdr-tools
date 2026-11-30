@@ -42,8 +42,8 @@ its pane when you press Enter.
     that finished most recently. Press Tab again to sort by name. Your choice is remembered.
   </Card>
   <Card title="Quiet sub-sessions">
-    Helpers started by an agent appear indented beneath it. Finished helpers stay quiet and out of
-    the count; any helper waiting on a permission still alerts you.
+    The other agents of a tab appear indented beneath its first one. Finished sub-sessions stay
+    quiet and out of the count; any sub-session waiting on a permission still alerts you.
   </Card>
   <Card title="Seen, not reviewed">
     A finished agent you have looked at becomes idle. Click its bookmark, or press
@@ -207,7 +207,7 @@ spoon.HerdrJump:start()
   selecting a specific tab.
 - The menu bar count can lag by up to `pollSeconds`; the picker queries Herdr fresh whenever it
   opens.
-- Two independent agents split side by side in one tab are listed as master and sub-session; keep
-  them in separate tabs to list them apart.
+- Two independent agents split side by side in one tab are listed as master and sub-session, and
+  the second one is not counted when it is done; keep them in separate tabs to list them apart.
 
 [Install](/herdr-tools/install/#herdr-jump) · [Full README on GitHub](https://github.com/MrBogomips/herdr-tools/tree/main/herdr-jump)
