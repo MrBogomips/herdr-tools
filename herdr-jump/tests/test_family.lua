@@ -2,8 +2,9 @@ local h = ...
 local family = h.load("family")
 
 -- An agent as `herdr agent list` reports it, trimmed to the fields family.lua reads.
-local function agent(pane, tab, cwd, name)
-  return { pane_id = pane, tab_id = tab, workspace_id = pane:match("^([^:]+)"), cwd = cwd, name = name }
+local function agent(pane, tab, cwd, name, tokens)
+  return { pane_id = pane, tab_id = tab, workspace_id = pane:match("^([^:]+)"), cwd = cwd, name = name,
+    tokens = tokens }
 end
 
 return {
@@ -89,6 +90,58 @@ return {
       agent("w1:p3", "w1:t2", "/hub/design/sub", "sub"),
     })
     h.eq(f.parentOf, { ["w1:p2"] = "w1:p1", ["w1:p3"] = "w1:p1" })
+  end,
+
+  a_declared_parent_wins_over_the_tab_rule = function()
+    -- A launcher put the child in another tab and wrote parent_pane on its pane.
+    local f = family.of({
+      agent("w1:p1", "w1:t1", "/hub"),
+      agent("w1:p4", "w1:t2", "/other"),
+      agent("w1:p5", "w1:t2", "/elsewhere", nil, { parent_pane = "w1:p1" }),
+    })
+    h.eq(f.parentOf, { ["w1:p5"] = "w1:p1" })
+    h.eq(f.childrenOf, { ["w1:p1"] = { "w1:p5" } })
+  end,
+
+  a_declared_child_first_in_its_tab_does_not_become_its_master = function()
+    local f = family.of({
+      agent("w1:p2", "w1:t1", "/hub/a", nil, { parent_pane = "w1:p9" }),
+      agent("w1:p3", "w1:t1", "/hub/b"),
+      agent("w1:p4", "w1:t1", "/hub/c"),
+      agent("w1:p9", "w1:t9", "/hub"),
+    })
+    h.eq(f.parentOf, { ["w1:p2"] = "w1:p9", ["w1:p4"] = "w1:p3" })
+  end,
+
+  a_declared_parent_that_is_a_sub_session_hands_the_child_to_its_master = function()
+    -- One level only: the child of a sub-session goes under that sub-session's master.
+    local f = family.of({
+      agent("w1:p1", "w1:t1", "/hub"),
+      agent("w1:p2", "w1:t1", "/hub/a"),
+      agent("w1:p3", "w1:t2", "/hub/a/x", nil, { parent_pane = "w1:p2" }),
+    })
+    h.eq(f.parentOf, { ["w1:p2"] = "w1:p1", ["w1:p3"] = "w1:p1" })
+    h.eq(f.childrenOf, { ["w1:p1"] = { "w1:p2", "w1:p3" } })
+  end,
+
+  a_parent_token_naming_no_listed_agent_or_itself_is_ignored = function()
+    local f = family.of({
+      agent("w1:p1", "w1:t1", "/hub"),
+      agent("w1:p2", "w1:t1", "/hub/a", nil, { parent_pane = "w9:p1" }),
+      agent("w1:p3", "w1:t3", "/x", nil, { parent_pane = "w1:p3" }),
+      agent("w1:p4", "w1:t4", "/y", nil, { parent_pane = 7 }),
+      agent("w1:p5", "w1:t5", "/z", nil, "junk"),
+    })
+    h.eq(f.parentOf, { ["w1:p2"] = "w1:p1" })
+  end,
+
+  parents_declared_in_a_loop_leave_both_top_level = function()
+    local f = family.of({
+      agent("w1:p1", "w1:t1", "/a", nil, { parent_pane = "w1:p2" }),
+      agent("w1:p2", "w1:t2", "/b", nil, { parent_pane = "w1:p1" }),
+    })
+    h.eq(f.parentOf, {})
+    h.eq(f.childrenOf, {})
   end,
 
   none_has_no_family = function()

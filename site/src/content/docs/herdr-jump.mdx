@@ -112,7 +112,19 @@ Wait times appear as `12m`, `1h 5m` or `2d 3h`, alongside the start time for wai
 
 ## Sub-sessions
 
-Each tab is treated as a family. Its first unnamed agent, in pane layout order (top left first), is
+A declared parent comes first. A tool that starts an agent in a pane can name the agent's master by
+writing a token on that pane with the master's pane id, as session-hub (0.8.0 and later) does for each
+child it starts in Herdr:
+
+```sh
+herdr pane report-metadata <child pane> --source <tool> --token parent_pane=<master pane>
+```
+
+The agent then belongs to the agent whose pane the token names, wherever its own pane is; if that
+agent is a sub-session itself, the child goes under its master, so nesting stays one level deep.
+Herdr drops the tokens when its server restarts, together with the pane ids.
+
+Without a declared parent, each tab is treated as a family. Its first unnamed agent, in pane layout order (top left first), is
 the master, and every other agent in the tab is one of its sub-sessions, however its pane was opened:
 
 - An agent started with `herdr agent start <name>`, as session-hub does, gets a Herdr name, while
