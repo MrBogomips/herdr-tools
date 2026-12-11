@@ -15,6 +15,7 @@ const pages = [
 ];
 
 export default defineSiteConfig("herdr-tools", {
+  zoomImages: true,
   valueProposition: {
     en: "plugins for people with too many Herdr spaces",
     it: "plugin per chi ha troppi spazi in Herdr",
