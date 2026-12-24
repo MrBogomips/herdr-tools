@@ -4,6 +4,7 @@ description: "herdr-jump, uno Spoon di Hammerspoon per macOS: elenca con un tast
 ---
 
 import { Card, CardGrid } from '@astrojs/starlight/components';
+import MenuBar from '../../../components/MenuBar.astro';
 import Version from '../../../components/Version.astro';
 import MinHerdr from '../../../components/MinHerdr.astro';
 
@@ -90,7 +91,7 @@ herdr-jump e perché.
 
 ## Uno sguardo invece di un cambio di app
 
-![L'icona nella barra dei menu nei tre stati: due agenti vuoti quando nessuno aspetta, due agenti pieni con un contatore quando qualcuno aspetta, vuota con un punto interrogativo quando Herdr non è leggibile](../../../../../herdr-jump/docs/menubar.svg "Nessuno in attesa · due agenti in attesa · Herdr non leggibile.")
+<MenuBar lang="it" />
 
 Fai clic sull'icona nella barra dei menu per aprire lo stesso elenco a tendina, completo di
 **Sort by**, **Legend** e **Diagnostics** (che mostra il binario `herdr`, il socket e il terminale

@@ -98,3 +98,36 @@ export function presetPalettes(): Record<string, string[]> {
   }
   return palettes;
 }
+
+/** A folder an agent works in, for auto-tab-name: `main` is the path of the repository a linked worktree belongs to. */
+export interface TabPlace {
+  readonly folder: string;
+  readonly repository: string;
+  readonly root: string;
+  readonly branch: string;
+}
+
+const TAB_NAMES_SCRIPT = [
+  "import json, sys",
+  "sys.path.insert(0, sys.argv[1])",
+  "from pathlib import Path",
+  "from config import Config, FORMATS",
+  "from gitinfo import RepoInfo",
+  "from naming import tab_label",
+  "home = '/home/ada'",
+  "def names(p):",
+  "    repo = RepoInfo(p['repository'], Path(home + p['root'][1:]), p['branch'])",
+  "    return {f: tab_label(home + p['folder'][1:], Config(format=f), home, lambda _: repo) for f in FORMATS}",
+  "print(json.dumps([names(p) for p in json.loads(sys.argv[2])]))",
+].join("\n");
+
+/** The name auto-tab-name's own naming.py gives each place, in every format, with the default settings. */
+export function tabNames(places: readonly TabPlace[]): Record<string, string>[] {
+  const folder = join(REPO, "auto-tab-name");
+  try {
+    const out = execFileSync("python3", ["-E", "-c", TAB_NAMES_SCRIPT, folder, JSON.stringify(places)], { encoding: "utf8" });
+    return JSON.parse(out) as Record<string, string>[];
+  } catch (err) {
+    throw new Error(`${folder}/naming.py: cannot be run with python3: ${(err as Error).message}`);
+  }
+}

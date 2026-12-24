@@ -29,12 +29,13 @@ def pages() -> List[Path]:
 
 class Pages(unittest.TestCase):
     def test_every_plugin_has_a_page_a_home_link_and_an_install_line(self) -> None:
-        home = (DOCS / "index.mdx").read_text(encoding="utf-8")
+        # The home's text and links live in its components, shared by the two languages.
+        home = (SITE / "src" / "components" / "home" / "links.ts").read_text(encoding="utf-8")
         install = (DOCS / "install.mdx").read_text(encoding="utf-8")
         for plugin in plugin_names():
             with self.subTest(plugin=plugin):
                 self.assertTrue((DOCS / "{}.mdx".format(plugin)).is_file())
-                self.assertIn("/herdr-tools/{}/".format(plugin), home)
+                self.assertIn('id: "{}"'.format(plugin), home)
                 self.assertIn("herdr plugin install MrBogomips/herdr-tools/{}".format(plugin), install)
                 self.assertIn('<Version of="{}" />'.format(plugin), install)
 

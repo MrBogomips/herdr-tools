@@ -1,0 +1,25 @@
+---
+// The menu bar icon of herdr-jump in its three states, drawn with the Spoon's own shapes.
+import { STRINGS, type Lang } from "../lib/strings";
+import MenuIcon from "./MenuIcon.astro";
+
+interface Props {
+  lang?: Lang;
+}
+const { lang = "en" } = Astro.props;
+const t = STRINGS[lang].menuBar;
+const states = [
+  { id: "none", mark: "", says: t.none },
+  { id: "some", mark: "2", says: t.some },
+  { id: "down", mark: "?", says: t.down },
+];
+---
+<ul class="menubar not-content" aria-label={t.label}>
+  {states.map(({ id, mark, says }) => <li><span class="menubar__icon"><MenuIcon id={id} solid={id === "some"} size={36} />{mark}</span>{says}</li>)}
+</ul>
+
+<style>
+  .menubar { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: var(--s-4) var(--s-5); margin-block: var(--s-5); padding: var(--s-5); background: var(--ground-2); list-style: none; }
+  .menubar > li { margin: 0; padding: 0; font-size: var(--fs-small); color: var(--ink-2); }
+  .menubar__icon { display: flex; align-items: center; gap: .5rem; margin-bottom: .4rem; font: 500 1.75rem/1 var(--font-display); color: var(--ink); }
+</style>

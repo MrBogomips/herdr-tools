@@ -1,0 +1,96 @@
+---
+// The first screen: six agents as six lines up to now, and the list of the ones that wait. The build draws the first moment;
+// play-flow.ts lets the time run and moves the reader's dot.
+import { ARROW } from "@mrbogomips/components/line";
+import { dot, path } from "@mrbogomips/components/line/drawing";
+import MenuIcon from "../MenuIcon.astro";
+import { AGENTS, clockOf, FAR, linesOf, PLACES, SHAPES, since, waits, type ShapeName } from "./flow";
+import { pageOf } from "./links";
+import { ago, ORDERS, rank } from "./queue.mjs";
+import { HOME, whole, type Lang } from "./text";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = HOME[lang].opening;
+const agents = AGENTS();
+const queue = rank(agents.filter(waits));
+/** The line the reader is on before the first jump. */
+const START = 4;
+
+const drawing = (name: ShapeName): string => {
+  const shape = SHAPES[name];
+  const lines = agents.map((agent, i) => {
+    const place = queue.findIndex((waiting) => waiting === agent);
+    const { solid, dotted, link } = linesOf(shape, agent, i, 0, place < 0 ? undefined : place);
+    return path(dotted, "ln wait", `data-dotted="${i}"`) + path(link, "ln wait", `data-link="${i}"`) + path(solid, "ln", `data-solid="${i}"`);
+  });
+  return `${lines.join("")}<path class="way" data-way />${dot(shape.now, shape.line(START), shape.dot).replace("/>", " data-dot/>")}`;
+};
+const drawings = (Object.keys(SHAPES) as ShapeName[]).map((name) => ({ name, height: SHAPES[name].height, weight: SHAPES[name].weight, body: drawing(name) }));
+const words = JSON.stringify({ count: t.count, says: t.says, pause: t.pause, play: t.play });
+---
+
+<section class="opening on-wall" aria-labelledby="_top">
+  <div class="wrap opening__head">
+    <h1 class="opening__title" id="_top" data-page-title>{t.title}</h1>
+    <div class="opening__lead">
+      <p set:html={whole(t.lead)} />
+      <a class="btn btn--chalk" href={pageOf(lang, "install/")}>{t.install}<Fragment set:html={ARROW} /></a>
+    </div>
+  </div>
+
+  <div class="wrap flow" data-flow data-words={words}>
+    <div class="flow__lines">
+      <div class="flow__draw" role="img" aria-label={t.scene}>
+        {drawings.map(({ name, height, weight, body }) => (
+          <svg class={`flow__${name}`} data-shape={name} viewBox={`${-FAR} 0 ${FAR} ${height}`} style={`--fw:${weight};width:${FAR / 16}rem;height:${height / 16}rem`} aria-hidden="true" set:html={body} />
+        ))}
+      </div>
+      <ul class="flow__names" aria-label={t.agents} translate="no">
+        {agents.map(({ title }) => <li>{title}</li>)}
+      </ul>
+    </div>
+
+    <div class="flow__list">
+      <p class="flow__count" data-parity-ignore>
+        <span class="flow__icon" data-icon><MenuIcon id="on" solid size={30} /><MenuIcon id="off" size={30} /><b data-number>{queue.length}</b></span>
+        <span data-count>{t.count[2]}</span>
+      </p>
+      <ol class="flow__places" aria-label={t.list} data-parity-ignore>
+        {Array.from({ length: PLACES }, (_, k) => {
+          const agent = queue[k];
+          return (
+            <li>
+              <button type="button" class="place" data-place={k} hidden={!agent}>
+                <span class="place__title" translate="no" data-title>{agent?.title}</span>
+                <span class="place__when" translate="no" data-when>{agent && `${agent.status} ${ago(-since(agent))} · ${clockOf(since(agent))}`}</span>
+                <kbd translate="no">⌘{k + 1}</kbd>
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+      <div class="flow__act" data-parity-ignore>
+        <button class="btn btn--chalk" type="button" data-go>{t.go}<kbd translate="no">⌃⌥⌘A ⏎</kbd></button>
+        <div class="pick" role="group" aria-label={t.order}>
+          {ORDERS.map((order) => <button type="button" data-order={order} aria-pressed={String(order === "fifo")}>{t.orders[order]}</button>)}
+        </div>
+      </div>
+    </div>
+
+    <div class="flow__foot">
+      <button class="tool" type="button" data-pause aria-label={t.pause}>
+        <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path class="ico__pause" d="M7 4.5v11M13 4.5v11" /><path class="ico__play" d="M6.5 4.5 15 10l-8.5 5.5z" /></svg>
+      </button>
+      <ul class="flow__legend">
+        <li><svg viewBox="0 0 34 12" aria-hidden="true"><path class="ln" d="M4 6H30" /></svg>{t.legend[0]}</li>
+        <li><svg viewBox="0 0 34 12" aria-hidden="true"><path class="ln wait" d="M4 6H30" /></svg>{t.legend[1]}</li>
+        <li><svg viewBox="0 0 12 12" aria-hidden="true"><circle class="dot" cx="6" cy="6" r="5" /></svg>{t.legend[2]}</li>
+      </ul>
+      <p class="flow__says" data-says data-parity-ignore></p>
+    </div>
+  </div>
+</section>

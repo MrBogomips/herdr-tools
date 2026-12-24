@@ -1,0 +1,40 @@
+---
+// The three commands, each on a line of its own: no tool waits for another.
+import { ARROW } from "@mrbogomips/components/line";
+import Command from "@mrbogomips/components/line/Command.astro";
+import { minHerdr, version } from "../../lib/repo";
+import { pageOf, TOOLS } from "./links";
+import { HOME, whole, type Lang } from "./text";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = HOME[lang].start;
+---
+
+<section class="start on-wall" aria-labelledby="start-title">
+  <div class="wrap">
+    <div class="part__head">
+      <h2 id="start-title">{t.title}</h2>
+      <p set:html={whole(t.text)} />
+    </div>
+    <ul class="start__tools">
+      {TOOLS.map(({ id, name, command, mac }) => (
+        <li>
+          <div class="start__what"><p class="start__name"><a href={pageOf(lang, `${id}/`)}>{name}</a></p>
+          <p class="start__needs">v{version(id)} · {mac ? t.mac : t.both} · Herdr {minHerdr(id)}+</p></div>
+          <Command lang={lang} command={command} />
+        </li>
+      ))}
+    </ul>
+    <dl class="facts">
+      {t.facts.map(({ name, says }) => <div><dt>{name}</dt><dd set:html={whole(says)} /></div>)}
+    </dl>
+    <div class="start__end">
+      <a class="btn btn--chalk" href={pageOf(lang, "install/")}>{t.guide}<Fragment set:html={ARROW} /></a>
+      <p>{t.community}</p>
+    </div>
+  </div>
+</section>

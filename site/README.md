@@ -1,18 +1,20 @@
 # herdr-tools site
 
 The source of <https://mrbogomips.github.io/herdr-tools/>: the documentation of the plugins and
-herdr-jump, with an animated session on the home page and a playground that sorts and colours the
-visitor's own space names with Space Herder's rules.
+herdr-jump, and a home page the visitor can play with: agents that wait in herdr-jump's order, their
+own space names sorted and coloured by Space Herder, a tab that follows its agent.
 
 It is an Astro site on Starlight, themed and checked by the MrBogomips site harness:
-`@mrbogomips/theme` gives the look, the header and footer, the language switch and the theme
-toggles; `@mrbogomips/seo` gives the metadata, the sitemap, `llms.txt`, the Markdown copies and the
-gates. The site's URL, base path, languages, mark and inks come from its entry, `herdr-tools`, in
+`@mrbogomips/theme` gives the look (the line design), the header and footer, the language
+switch and the theme switch; `@mrbogomips/components` gives the drawing helpers, the buttons and the
+icons the home page is made with; `@mrbogomips/seo` gives the metadata, the sitemap, `llms.txt`, the Markdown copies and the
+gates. The site's URL, base path, languages, colour, repository and edit links come from its entry, `herdr-tools`, in
 the harness's registry.
 
 ## Build and preview
 
-Requirements: Node 24, pnpm 11 and `python3` (the build reads Space Herder's palettes with it).
+Requirements: Node 24, pnpm 11 and `python3` (the build reads Space Herder's palettes
+and runs auto-tab-name's naming with it).
 
 ```bash
 cd site
@@ -47,20 +49,36 @@ pnpm exec mrbogomips-seo check:previews dist --site herdr-tools
 ```
 
 The browser checks compare the text of each page with and without JavaScript, so anything a script
-draws must already be in the static HTML: the playground renders its first result at build time,
-and the home demo, which is decorative, draws its text from `data-text` attributes in CSS.
+draws must already be in the static HTML: every part of the home renders its first state at build
+time, with the same functions the browser goes on with. Mark panels that show one at a time
+`data-parity-panel`, and short labels a script rewrites `data-parity-ignore` (300 characters a page).
+
+## The home
+
+`index.mdx` and its Italian twin only render `src/components/home/Home.astro`.
+
+- **Words**, in both languages, in `text.ts`; commands and addresses in `links.ts`.
+- **The opening** (`Opening.astro`, `flow.ts`, `play-flow.ts`): six agents as six lines, solid at work
+  and dotted while they wait, that run on into herdr-jump's list. `queue.mjs` holds its rules, the order
+  of the list and how a wait is written, and `test_queue.py` compares them with the Spoon's Lua modules.
+- **The sidebar** (`Spaces.astro`, `weave.ts`, `play-spaces.ts`): the playground, on `herd.js`. Its
+  headings keep the anchors `#try-it-in-your-browser` and `#provalo-nel-browser`, and the section `#try`,
+  which the documentation and Space Herder's README link to.
+- **The tab** (`Tabs.astro`, `play-tabs.ts`): the names come from auto-tab-name's own `naming.py`.
+- **Drawings are never scaled.** Each is drawn twice, for a wide and for a narrow page, in units of a
+  sixteenth of a rem, and CSS shows one: the numbers of `flow.ts` and `weave.ts` are those of
+  `opening.css` and `sections.css`. After a change, look at every width from 320 to 1920 px.
 
 ## Layout
 
 | Path | What it holds |
 | --- | --- |
-| `astro.config.mjs` | One call to the harness's `defineSiteConfig`: title, sidebar, edit link, styles |
-| `src/content/docs/` | The pages in MDX, English at the root and Italian under `it/` (home and install) |
-| `src/components/` | `Version`, `MinHerdr`, `PaletteCount`; the demo, the playground, the palettes and auto-tab-name's tab bar |
-| `src/lib/repo.ts` | Reads versions from the manifests and the Spoon, and the palettes from `space-herder/palettes.py` |
+| `astro.config.mjs` | One call to the harness's `defineSiteConfig`: title, value proposition, navigation, sidebar |
+| `src/content/docs/` | The pages in MDX, English at the root and Italian under `it/` |
+| `src/components/` | `Version`, `MinHerdr`, `PaletteCount`; the palettes, auto-tab-name's tab bar, herdr-jump's menu bar icon |
+| `src/components/home/` | The home page |
+| `src/lib/repo.ts` | Reads versions from the manifests and the Spoon, the palettes from `space-herder/palettes.py` and tab names from `auto-tab-name/naming.py` |
 | `src/scripts/herd.js` | Space Herder's sort and colour rules, ported for the browser |
-| `src/scripts/demo.js`, `playground.js` | The home page's animated session and its "try it" section |
-| `src/styles/site.css` | The terminal mocks and swatches, on the harness's tokens |
 | `redirects.json` | The old `.html` addresses, served as redirect stubs |
 
 ## Single sources
@@ -87,6 +105,8 @@ cd site && python3 -m unittest -v
 - `test_herd.py`: `herd.js`, run under node, sorts and colours like Space Herder's Python for every
   palette, in hash and sticky mode, both with the platform's SHA-256 and with its own (used on
   pages served over plain HTTP). Skipped when node is missing; CI has it.
+- `test_queue.py`: the home's list orders and times its agents like herdr-jump's `attention.lua` and
+  `since.lua`. Skipped when node or Lua is missing: CI's job has no Lua, so run it by hand after a change.
 
 ## Deploy
 

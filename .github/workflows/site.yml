@@ -16,6 +16,7 @@ on:
       - "*/docs/**"
       - "*/herdr-plugin.toml"
       - "space-herder/palettes.py"
+      - "auto-tab-name/naming.py"
       - "herdr-jump/HerdrJump.spoon/init.lua"
       - ".github/workflows/site.yml"
   workflow_dispatch:

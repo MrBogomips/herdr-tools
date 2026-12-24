@@ -60,16 +60,20 @@ own with `herdr plugin install MrBogomips/herdr-tools/<plugin>`.
 ## Site (`site/`)
 
 - The GitHub Pages site (`https://mrbogomips.github.io/herdr-tools/`): Astro and Starlight on the
-  MrBogomips site harness (`@mrbogomips/theme`, `@mrbogomips/seo`; site id `herdr-tools`), built
+  MrBogomips site harness (`@mrbogomips/theme`, `@mrbogomips/components`, `@mrbogomips/seo`; site id `herdr-tools`), built
   with pnpm and published by `.github/workflows/site.yml` on pushes to `main`. Not a companion: no
   manifest and no `tests/` folder, so the plugin and companion CI loops skip it.
 - Pages are MDX in `site/src/content/docs/`, English at the root, Italian under `it/` (untranslated
   pages fall back to English). Versions and the Herdr minimum come from the manifests and the Spoon
   through `<Version of=…/>` and `<MinHerdr of=…/>`, palettes from `palettes.py`, screenshots are
   imported from each folder's `docs/`: never copy them into `site/`.
-- `site/src/scripts/herd.js` ports Space Herder's sort and colour rules for the playground and the
-  home demo; `site/test_herd.py` checks it against the Python under node. Change both together.
-- A new plugin needs `site/src/content/docs/<plugin>.mdx`, a link from the home page, a row in
+- The home is `site/src/components/home/` (words in `text.ts`, in both languages); `site/README.md`
+  explains its parts. It sells these tools, never Herdr, and shows only what they do.
+- `site/src/scripts/herd.js` ports Space Herder's sort and colour rules for the home's playground;
+  `site/test_herd.py` checks it against the Python under node. `home/queue.mjs` ports herdr-jump's list
+  order; `site/test_queue.py` checks it against the Lua (needs `lua`, which that CI job lacks: run it
+  locally). Change each pair together.
+- A new plugin needs `site/src/content/docs/<plugin>.mdx`, an entry in `home/links.ts` with a part of the home, a row in
   `install.mdx` and a sidebar entry in `astro.config.mjs`: `site/test_site.py` fails otherwise.
 - The harness's gates must pass: `pnpm build`, then `mrbogomips-seo check:browser` and
   `check:previews` (`site/README.md`). Text drawn by a script must already be in the static HTML.
