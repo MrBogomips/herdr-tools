@@ -4,6 +4,7 @@ description: "herdr-jump is a Hammerspoon Spoon for macOS: one key lists your He
 ---
 
 import { Card, CardGrid } from '@astrojs/starlight/components';
+import MenuBar from '../../components/MenuBar.astro';
 import Version from '../../components/Version.astro';
 import MinHerdr from '../../components/MinHerdr.astro';
 
@@ -87,7 +88,7 @@ shows what was found and why.
 
 ## A glance instead of a switch
 
-![The menu bar icon in three states: two outlined agents when nothing is waiting, two solid agents with a count when some are waiting, and outlined with a question mark when Herdr cannot be read](../../../../herdr-jump/docs/menubar.svg "Nothing waiting · two agents waiting · Herdr cannot be read.")
+<MenuBar lang="en" />
 
 Click the menu bar icon to open the same agent list as a menu, along with **Sort by**, **Legend**
 and **Diagnostics** (which displays the `herdr` binary, socket and terminal that herdr-jump found,

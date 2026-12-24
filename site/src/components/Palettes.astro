@@ -21,3 +21,13 @@ const palettes = Object.entries(presetPalettes());
     </li>
   ))}
 </ul>
+
+<style>
+  .palettes.palettes { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0 var(--s-6); margin-block: var(--s-4) 0; padding: 0; list-style: none; }
+  li { margin: 0; padding: var(--s-3) 0; border-top: 1px solid var(--rule); }
+  .palettes > li::before { content: none; }
+  b { font: 500 .9375rem/1.3 var(--font-code); }
+  small { margin-left: .4rem; font-size: var(--fs-fine); color: var(--ink-2); }
+  .swatches { display: flex; flex-wrap: wrap; gap: 3px; margin-top: var(--s-2); }
+  .sw { width: .8rem; height: .8rem; }
+</style>

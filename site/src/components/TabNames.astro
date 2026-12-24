@@ -1,6 +1,6 @@
 ---
-// auto-tab-name's before and after: a tab bar numbered 1, 2, 3, then named after each pane's
-// folder, and what each format gives for one folder. Decorative; the caption says it in words.
+// auto-tab-name's before and after: a tab bar that is numbered, and the names its own naming.py gives the same tabs.
+import { tabNames } from "../lib/repo";
 import { STRINGS, type Lang } from "../lib/strings";
 
 interface Props {
@@ -8,17 +8,27 @@ interface Props {
 }
 const { lang = "en" } = Astro.props;
 const t = STRINGS[lang].tabNames;
+const named = tabNames([
+  { folder: "~/tools/initech/sort", repository: "initech", root: "~/tools/initech", branch: "main" },
+  { folder: "~/tools/initech/.worktrees/login", repository: "initech", root: "~/tools/initech/.worktrees/login", branch: "feature/login" },
+  { folder: "~/git/globex-etl", repository: "globex-etl", root: "~/git/globex-etl", branch: "main" },
+]).map((names) => names.repo_branch);
+const bars = [[t.before, named.map((_, i) => String(i + 1))], [t.after, named]] as const;
 ---
 <figure class="tabnames not-content">
-  <div class="term" aria-hidden="true">
-    <div class="term-bar"><span class="title">herdr · Initech - crm</span></div>
-    <div class="tabbar"><em>{t.before}</em><span>1</span><span>2</span><span>3</span></div>
-    <div class="tabbar"><em>{t.after}</em><span class="on">sort</span><span>initech@main</span><span>initech@feature/login</span></div>
-    <div class="formats">
-      <span class="k">~/tools/initech/sort</span><span class="k">basename</span><span class="v">sort</span>
-      <span class="k"></span><span class="k">repo</span><span class="v">initech/sort</span>
-      <span class="k"></span><span class="k">repo_branch</span><span class="v">initech@main</span>
-    </div>
-  </div>
+  {bars.map(([when, tabs]) => (
+    <div class="tabnames__bar"><b>{when}</b><span class="night" translate="no">{tabs.map((tab) => <span>{tab}</span>)}</span></div>
+  ))}
   <figcaption>{t.caption}</figcaption>
 </figure>
+
+<style>
+  .tabnames { margin-block: var(--s-5); }
+  .tabnames__bar { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); align-items: center; }
+  .tabnames__bar + .tabnames__bar { margin-top: var(--s-2); }
+  b { font-size: var(--fs-small); font-weight: 600; }
+  .night { display: flex; flex-wrap: wrap; gap: 2px; padding: .5rem; outline: 1px solid var(--rule); font: 400 .875rem/1.3 var(--font-code); }
+  .night span { padding: .4rem .75rem; background: var(--ground-3); white-space: nowrap; }
+  figcaption { margin-top: var(--s-3); font-size: var(--fs-small); color: var(--ink-2); }
+  @media (max-width: 30rem) { .tabnames__bar { grid-template-columns: minmax(0, 1fr); gap: .3rem; } .night { font-size: .8125rem; } }
+</style>
