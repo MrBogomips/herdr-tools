@@ -23,6 +23,7 @@ const palettes = Object.entries(presetPalettes());
 </ul>
 
 <style>
+  /* Temporary: the doubled class and the empty marker undo the prose list style, which @mrbogomips/components 0.13.1 also gives to not-content lists. */
   .palettes.palettes { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0 var(--s-6); margin-block: var(--s-4) 0; padding: 0; list-style: none; }
   li { margin: 0; padding: var(--s-3) 0; border-top: 1px solid var(--rule); }
   .palettes > li::before { content: none; }

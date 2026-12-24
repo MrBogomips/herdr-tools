@@ -26,7 +26,7 @@ const { copy, copied } = lineLabels(lang);
         <li>
           <div class="start__what"><p class="start__name"><a href={pageOf(lang, `${id}/`)}>{name}</a></p>
           <p class="start__needs">v{version(id)} · {mac ? t.mac : t.both} · Herdr {minHerdr(id)}+</p></div>
-          {/* The shared Command, with places where a long address may break. */}
+          {/* Temporary: the shared Command, with places where a long address may break. Back to <Command> once a release after @mrbogomips/components 0.13.1 has them. */}
           <div class="cmd"><code translate="no">{command.split("/").map((part, i) => <>{i > 0 && <>/<wbr /></>}{part}</>)}</code><button class="mini" type="button" data-parity-ignore data-copy={command} data-copied={copied}><Icon name="copy" /><span>{copy}</span></button></div>
         </li>
       ))}
