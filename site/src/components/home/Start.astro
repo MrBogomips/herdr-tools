@@ -1,7 +1,7 @@
 ---
 // The three commands, each on a line of its own: no tool waits for another.
-import { ARROW, lineLabels } from "@mrbogomips/components/line";
-import Icon from "@mrbogomips/components/line/Icon.astro";
+import { ARROW } from "@mrbogomips/components/line";
+import Command from "@mrbogomips/components/line/Command.astro";
 import { minHerdr, version } from "../../lib/repo";
 import { pageOf, TOOLS } from "./links";
 import { HOME, whole, type Lang } from "./text";
@@ -12,7 +12,6 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = HOME[lang].start;
-const { copy, copied } = lineLabels(lang);
 ---
 
 <section class="start on-wall" aria-labelledby="start-title">
@@ -26,8 +25,7 @@ const { copy, copied } = lineLabels(lang);
         <li>
           <div class="start__what"><p class="start__name"><a href={pageOf(lang, `${id}/`)}>{name}</a></p>
           <p class="start__needs">v{version(id)} · {mac ? t.mac : t.both} · Herdr {minHerdr(id)}+</p></div>
-          {/* Temporary: the shared Command, with places where a long address may break. Back to <Command> once a release after @mrbogomips/components 0.13.1 has them. */}
-          <div class="cmd"><code translate="no">{command.split("/").map((part, i) => <>{i > 0 && <>/<wbr /></>}{part}</>)}</code><button class="mini" type="button" data-parity-ignore data-copy={command} data-copied={copied}><Icon name="copy" /><span>{copy}</span></button></div>
+          <Command lang={lang} command={command} />
         </li>
       ))}
     </ul>
