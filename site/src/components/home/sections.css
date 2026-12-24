@@ -60,6 +60,7 @@ html:not(.js) .home .js-only { visibility: hidden; }
   .weave--tall { display: none; }
 }
 .spaces__more { display: grid; gap: var(--s-7) var(--s-8); margin-top: var(--s-7); }
+html:not(.js) .spaces__choices { opacity: .55; }
 .spaces__choices { display: flex; flex-wrap: wrap; gap: 1rem 2rem; }
 .spaces__choices p { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; font-size: var(--fs-small); font-weight: 500; }
 .spaces select { min-height: 2.75rem; padding: .3rem 1rem; border: 1px solid var(--rule-2); border-radius: var(--r-press); background: var(--ground-3); font-size: var(--fs-small); }

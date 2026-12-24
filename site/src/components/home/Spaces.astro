@@ -80,12 +80,12 @@ const config = JSON.stringify({ auto_sort: "both", palette: PALETTE, assign: "st
       <div class="spaces__set">
         <div class="spaces__choices">
           <p><label for="pg-palette">{t.palette}</label>
-            <select id="pg-palette" data-palette translate="no">
+            <select id="pg-palette" data-palette translate="no" disabled>
               {Object.keys(palettes).map((name) => <option value={name} selected={name === PALETTE}>{name}</option>)}
             </select></p>
           <p><span id="pg-assign">{t.assign}</span>
             <span class="pick" role="group" aria-labelledby="pg-assign" translate="no">
-              {["sticky", "hash"].map((mode) => <button type="button" data-assign={mode} aria-pressed={String(mode === "sticky")}>{mode}</button>)}
+              {["sticky", "hash"].map((mode) => <button type="button" data-assign={mode} disabled aria-pressed={String(mode === "sticky")}>{mode}</button>)}
             </span></p>
         </div>
         <p class="spaces__note">{t.sticky} {t.hash}</p>

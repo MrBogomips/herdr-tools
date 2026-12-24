@@ -125,6 +125,8 @@ export function initSpaces(host: HTMLElement): void {
     clearTimeout(timer);
     timer = setTimeout(() => void update(), DEBOUNCE_MS);
   });
+  // The page is served with these two off: without this script they would do nothing.
+  for (const control of [palette, ...assigns]) control.disabled = false;
   palette.addEventListener("change", () => void update());
   for (const button of assigns) {
     button.addEventListener("click", () => {

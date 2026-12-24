@@ -8,21 +8,17 @@ import { defineSiteConfig } from "@mrbogomips/theme";
 
 const repository = fileURLToPath(new URL("..", import.meta.url));
 
-const pages = [
-  { label: "Space Herder", path: "space-herder/" },
-  { label: "auto-tab-name", path: "auto-tab-name/" },
-  { label: "herdr-jump", path: "herdr-jump/" },
-];
-
 export default defineSiteConfig("herdr-tools", {
   zoomImages: true,
   valueProposition: {
     en: "the waiting agent, one key away",
     it: "l’agente che aspetta, a un tasto",
   },
+  // One entry: with the tools too, the header had no room for the site's name between 1024 and 1240 px.
+  // The home and the sidebar lead to each tool.
   navigation: {
-    en: [...pages, { label: "Install", path: "install/" }],
-    it: [...pages, { label: "Installazione", path: "install/" }],
+    en: [{ label: "Install", path: "install/" }],
+    it: [{ label: "Installazione", path: "install/" }],
   },
   starlight: {
     title: "herdr-tools",
