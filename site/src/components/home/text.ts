@@ -138,7 +138,7 @@ const en: HomeText = {
       { name: "Nothing to set up", says: "herdr-jump asks the running Herdr server and needs no plugin. The installer adds Hammerspoon if it is missing." },
     ],
     guide: "Installation guide",
-    community: "Community plugins under the MIT licence, not affiliated with the Herdr project. The customers on this site are fictional.",
+    community: "Community tools under the MIT licence, not affiliated with the Herdr project. The customers on this site are fictional.",
   },
 };
 
@@ -169,7 +169,7 @@ const it: HomeText = {
     alt: "L’elenco di herdr-jump con agenti di fantasia: in cima due agenti bloccati, poi due che hanno finito, ciascuno con il tempo di attesa e la scorciatoia da ⌘1 a ⌘4; sotto, un agente inattivo con un segnalibro rosa, uno al lavoro con tre sottosessioni e la legenda.",
     facts: [
       { name: "Attesa in minuti", says: "Ogni riga indica da quanto tempo aspetta l’agente e da che ora. Da ⌘1 a ⌘9 si salta direttamente alla riga corrispondente." },
-      { name: "Sottosessioni silenziose", says: "Gli agenti avviati da un altro agente compaiono subito sotto. Quando finiscono non entrano nel conteggio, perché li gestisce l’agente padre; quando sono bloccati, sì." },
+      { name: "Sottosessioni silenziose", says: "Gli agenti avviati da un altro agente compaiono subito sotto. Quando finiscono non entrano nel conteggio, perché li gestisce l’agente master; quando sono bloccati, sì." },
       { name: "Segnalibri", says: "Con la barra spaziatrice si contrassegna un agente su cui tornare, in rosa, giallo o verde acqua. Il segnalibro resta finché non viene tolto." },
       { name: "Andata e ritorno", says: "⌃⌥⌘I porta in primo piano il terminale. Premuto di nuovo, riporta all’app di prima." },
     ],
@@ -214,7 +214,7 @@ const it: HomeText = {
       { name: "Niente da configurare", says: "herdr-jump interroga il server di Herdr già in esecuzione e non richiede plugin. Se manca Hammerspoon, ci pensa l’installer." },
     ],
     guide: "Guida all’installazione",
-    community: "Plugin della comunità con licenza MIT, non affiliati al progetto Herdr. I clienti citati nel sito sono di fantasia.",
+    community: "Strumenti della comunità con licenza MIT, non affiliati al progetto Herdr. I clienti citati nel sito sono di fantasia.",
   },
 };
 
