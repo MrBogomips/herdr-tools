@@ -1,0 +1,76 @@
+---
+// auto-tab-name: the reader moves the agent from the repository to a folder and to a worktree, and the tab follows. The names
+// come from the plugin's own naming.py, run by the build.
+import { ARROW } from "@mrbogomips/components/line";
+import { dot, path, run, stop } from "@mrbogomips/components/line/drawing";
+import { tabNames, type TabPlace } from "../../lib/repo";
+import { pageOf } from "./links";
+import { HOME, whole, type Lang } from "./text";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = HOME[lang].tabs;
+const PLACES: readonly TabPlace[] = [
+  { folder: "~/git/acme-api", repository: "acme-api", root: "~/git/acme-api", branch: "main" },
+  { folder: "~/git/acme-api/src/auth", repository: "acme-api", root: "~/git/acme-api", branch: "main" },
+  { folder: "~/git/acme-api/.worktrees/login", repository: "acme-api", root: "~/git/acme-api/.worktrees/login", branch: "feature/login" },
+];
+const names = tabNames(PLACES);
+const FORMAT = "repo_branch";
+const DEFAULT = "basename";
+/** The stops, 72 apart: the worktree stands on a branch of its own. */
+const [MAIN, SIDE] = [16, 48];
+const Y = [36, 108, 180] as const;
+---
+
+<section class="tabs" aria-labelledby="tabs-title">
+  <div class="wrap tabs__in" data-tabs>
+    <div class="part__head">
+      <h2 id="tabs-title">{t.title}</h2>
+      <p set:html={whole(t.text)} />
+    </div>
+    <div class="moves">
+      <p class="moves__label" id="tabs-where">{t.where}</p>
+      <div class="moves__in">
+        <svg class="moves__draw" viewBox="0 0 64 216" aria-hidden="true">
+          <Fragment set:html={path(`M${MAIN} ${Y[0]}V212`, "ln")
+            + run([[MAIN, 120], [MAIN, 144], [SIDE, 144], [SIDE, Y[2]]], 14, "ln ln--alt")
+            + stop(MAIN, Y[0], 9) + stop(MAIN, Y[1], 9) + stop(SIDE, Y[2], 9)
+            + `<path class="way" data-way d="${`M${MAIN} ${Y[0]}V130A14 14 0 0 0 30 144H34A14 14 0 0 1 ${SIDE} 158V${Y[2]}`}"/>`
+            + `<path class="way" data-main d="M${MAIN} ${Y[0]}V${Y[1]}"/>`
+            + dot(MAIN, Y[0], 10).replace("/>", " data-dot/>")} />
+        </svg>
+        <ul aria-labelledby="tabs-where">
+          {PLACES.map(({ folder, branch }, i) => (
+            <li><button type="button" class="move" data-move={i} aria-pressed={String(i === 0)}>
+              <span class="move__what">{t.places[i]}</span>
+              <span class="move__path" translate="no">{folder.split("/").map((part, p) => <>{p > 0 && <>/<wbr /></>}{part}</>)}<span class="move__branch"> {branch}</span></span>
+            </button></li>
+          ))}
+        </ul>
+      </div>
+    </div>
+    <div class="bar">
+      <p class="moves__label" id="tabs-bar">{t.tab}</p>
+      <ul class="bar__tabs night" aria-labelledby="tabs-bar">
+        <li class="is-on" translate="no" data-tab data-parity-ignore>{names[0]![FORMAT]}</li>
+        <li>{t.byHand}</li>
+      </ul>
+      <p class="bar__hand">{t.hand}</p>
+      {PLACES.map(({ folder }, i) => (
+        <div class:list={["names", i === 0 && "is-on"]} data-names-of={i} data-parity-panel>
+          <p class="moves__label" id={`tabs-format-${i}`}>{t.format} <code translate="no">{folder}</code></p>
+          <ul aria-labelledby={`tabs-format-${i}`} translate="no">
+            {Object.entries(names[i]!).map(([format, name]) => (
+              <li><button type="button" class="name" data-format={format} data-name={name} aria-pressed={String(format === FORMAT)}><code>{format}</code>{format === DEFAULT && <small>{t.standard}</small>}<b>{name}</b></button></li>
+            ))}
+          </ul>
+        </div>
+      ))}
+      <p><a href={pageOf(lang, "auto-tab-name/")}>{t.more}<Fragment set:html={ARROW} /></a></p>
+    </div>
+  </div>
+</section>

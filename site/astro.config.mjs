@@ -1,6 +1,6 @@
-// The herdr-tools site on the MrBogomips site harness. The URL, base path, languages, mark and inks
-// come from the site's entry ("herdr-tools") in the governed-site registry of @mrbogomips/seo; the
-// site adds its title, navigation, sidebar, edit link and its own styles. Pages read versions,
+// The herdr-tools site on the MrBogomips site harness. The URL, base path, languages, colour,
+// repository and edit links come from the site's entry ("herdr-tools") in the governed-site registry
+// of @mrbogomips/seo; the site adds its title, navigation and sidebar. Pages read versions,
 // screenshots and palettes from the plugin folders next to `site/`, so Vite may serve files from
 // the whole repository.
 import { fileURLToPath } from "node:url";
@@ -17,8 +17,8 @@ const pages = [
 export default defineSiteConfig("herdr-tools", {
   zoomImages: true,
   valueProposition: {
-    en: "plugins for people with too many Herdr spaces",
-    it: "plugin per chi ha troppi spazi in Herdr",
+    en: "the waiting agent, one key away",
+    it: "l’agente che aspetta, a un tasto",
   },
   navigation: {
     en: [...pages, { label: "Install", path: "install/" }],
@@ -26,17 +26,12 @@ export default defineSiteConfig("herdr-tools", {
   },
   starlight: {
     title: "herdr-tools",
-    customCss: ["./src/styles/site.css"],
-    social: [{ icon: "github", label: "GitHub", href: "https://github.com/MrBogomips/herdr-tools" }],
-    editLink: {
-      baseUrl: "https://github.com/MrBogomips/herdr-tools/edit/main/site/",
-    },
     sidebar: [
       { label: "Overview", translations: { it: "Panoramica" }, slug: "" },
       { label: "Install", translations: { it: "Installazione" }, slug: "install" },
       {
         label: "Plugins",
-        translations: { it: "Plugin (in inglese)" },
+        translations: { it: "Plugin" },
         items: [
           { label: "Space Herder", slug: "space-herder" },
           { label: "auto-tab-name", slug: "auto-tab-name" },
@@ -44,7 +39,7 @@ export default defineSiteConfig("herdr-tools", {
       },
       {
         label: "Companion",
-        translations: { it: "Companion (in inglese)" },
+        translations: { it: "Companion" },
         items: [{ label: "herdr-jump", slug: "herdr-jump" }],
       },
     ],

@@ -1,0 +1,25 @@
+---
+// The menu bar icon of herdr-jump, in the Spoon's own 18-point coordinates: two agents, outlined while none waits and solid
+// while some do. The front one is cut out of the one behind, so that the icon stands on any ground.
+interface Props {
+  solid?: boolean;
+  /** For a place inside another drawing: where it stands and how large it is. */
+  x?: number;
+  y?: number;
+  size?: number;
+  id: string;
+}
+
+const { solid = false, x, y, size = 18, id } = Astro.props;
+const mask = `herd-icon-${id}`;
+---
+<svg class:list={["menuicon", solid && "menuicon--solid"]} x={x} y={y} width={size} height={size} viewBox="0 0 18 18" aria-hidden="true">
+  <mask id={mask} maskUnits="userSpaceOnUse" x="0" y="0" width="18" height="18"><path fill="#fff" d="M0 0h18v18H0z" /><circle cx="6.5" cy="6.4" r="4.2" fill="#000" /><path fill="#000" d="M0 16.5a6.5 6.5 0 0 1 13 0zM3.2 6.4h6.6v10.1H3.2z" /></mask>
+  <g mask={`url(#${mask})`}><circle cx="12" cy="5.2" r="2.8" /><path d="M7.4 13.6a4.6 4.6 0 0 1 9.2 0z" /></g>
+  <circle cx="6.5" cy="6.4" r="3.3" /><path d="M.9 16.5a5.6 5.6 0 0 1 11.2 0z" />
+</svg>
+
+<style>
+  .menuicon { flex: none; fill: none; stroke: currentColor; stroke-width: 1.4; }
+  .menuicon--solid { fill: currentColor; stroke: none; }
+</style>

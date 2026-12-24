@@ -1,0 +1,29 @@
+---
+// herdr-jump as it is: its list, and what else it does.
+import { Picture } from "astro:assets";
+import { ARROW } from "@mrbogomips/components/line";
+import picker from "../../../../herdr-jump/docs/picker.png";
+import { pageOf } from "./links";
+import { HOME, whole, type Lang } from "./text";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = HOME[lang].list;
+---
+
+<section class="list" aria-labelledby="list-title">
+  <div class="wrap list__in">
+    <div class="part__head">
+      <h2 id="list-title">{t.title}</h2>
+      <p set:html={whole(t.text)} />
+    </div>
+    <div class="list__shot"><Picture src={picker} alt={t.alt} widths={[480, 860, 1720]} sizes="(min-width: 64rem) 50rem, 92vw" formats={["avif", "webp"]} fallbackFormat="png" loading="lazy" /></div>
+    <dl class="facts">
+      {t.facts.map(({ name, says }) => <div><dt>{name}</dt><dd set:html={whole(says)} /></div>)}
+    </dl>
+    <p class="list__more"><a href={pageOf(lang, "herdr-jump/")}>{t.more}<Fragment set:html={ARROW} /></a></p>
+  </div>
+</section>

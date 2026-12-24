@@ -1,0 +1,103 @@
+---
+// Space Herder: the reader's own names on one side, the sidebar it makes of them on the other. The build sorts and colours
+// the first names with herd.js, the rules the browser goes on with.
+import { Picture } from "astro:assets";
+import { ARROW } from "@mrbogomips/components/line";
+import Icon from "@mrbogomips/components/line/Icon.astro";
+import { lineLabels } from "@mrbogomips/components/line";
+import { dot } from "@mrbogomips/components/line/drawing";
+import dialog from "../../../../space-herder/docs/new-space.png";
+import { herd } from "../../lib/herd";
+import { presetPalettes } from "../../lib/repo";
+import { pageOf } from "./links";
+import { HOME, whole, type Lang } from "./text";
+import { drawingHeight, weave, WIDTH, type WeaveShape } from "./weave";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = HOME[lang].spaces;
+const { copy, copied } = lineLabels(lang);
+
+const SAMPLE = `SYS -
+ACME - web
+Globex - etl
+LUMON +
+ACME - api
+  feature-checkout
+~
+Initech - crm
+Initech - billing +
+Globex - docs`;
+/** The name whose way is marked. */
+const MARKED = 8;
+/** Of all the palettes, the one that keeps these customers furthest apart. */
+const PALETTE = "nord";
+
+const palettes = presetPalettes();
+const spaces = herd.parseSpaces(SAMPLE);
+const colours = await herd.colourSpaces(spaces, palettes[PALETTE]!, "sticky");
+const order = herd.planOrder(spaces);
+const rows = order.map((id) => ({ ...spaces.find((space) => space.id === id)!, colour: palettes[PALETTE]![colours[id]!] }));
+const places = spaces.map(({ id }) => order.indexOf(id));
+const drawings = (["side", "tall"] as WeaveShape[]).map((shape) => ({
+  shape,
+  width: WIDTH[shape],
+  height: drawingHeight(shape, spaces.length),
+  body: weave(shape, spaces.map((_, i) => i), places, spaces.length)
+    .map((d, i) => `<path class="ln thread${i === MARKED ? " thread--mine" : ""}" pathLength="1" d="${d}"/>`).join("") + dot(0, 0, 8).replace("/>", " data-dot hidden/>"),
+}));
+const config = JSON.stringify({ auto_sort: "both", palette: PALETTE, assign: "sticky" }, null, 2);
+---
+
+<section class="spaces" id="try" aria-labelledby={lang === "it" ? "provalo-nel-browser" : "try-it-in-your-browser"}>
+  <div class="wrap">
+    <div class="part__head">
+      <h2 id={lang === "it" ? "provalo-nel-browser" : "try-it-in-your-browser"}>{t.title}</h2>
+      <p set:html={whole(t.text)} />
+    </div>
+
+    <div class="herder" data-herder data-palettes={JSON.stringify(palettes)}>
+      <div class="herder__in">
+        <p class="herder__label"><label for="pg-names">{t.names}</label><button class="mini js-only" type="button" data-shuffle data-parity-ignore>{t.shuffle}</button></p>
+        <textarea id="pg-names" data-names rows={spaces.length} wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off">{SAMPLE}</textarea>
+      </div>
+      <div class="herder__weave" aria-hidden="true">
+        {drawings.map(({ shape, width, height, body }) => <svg class={`weave weave--${shape}`} data-weave={shape} viewBox={`0 0 ${width} ${height}`} style={`width:${width / 16}rem;height:${height / 16}rem`} set:html={body} />)}
+      </div>
+      <div class="herder__out">
+        <p class="herder__label" id="pg-sidebar">{t.sidebar}</p>
+        <ul class="sidebar night" aria-labelledby="pg-sidebar" data-rows translate="no">
+          {rows.map(({ label, parent, colour }) => <li class:list={[parent && "is-child"]} style={`color:${colour}`}>{label}</li>)}
+        </ul>
+      </div>
+      <p class="herder__hint">{t.hint[0]} <code>+</code>{t.hint[1]} <code>-</code>{t.hint[2]}</p>
+    </div>
+
+    <div class="spaces__more">
+      <div class="spaces__set">
+        <div class="spaces__choices">
+          <p><label for="pg-palette">{t.palette}</label>
+            <select id="pg-palette" data-palette translate="no">
+              {Object.keys(palettes).map((name) => <option value={name} selected={name === PALETTE}>{name}</option>)}
+            </select></p>
+          <p><span id="pg-assign">{t.assign}</span>
+            <span class="pick" role="group" aria-labelledby="pg-assign" translate="no">
+              {["sticky", "hash"].map((mode) => <button type="button" data-assign={mode} aria-pressed={String(mode === "sticky")}>{mode}</button>)}
+            </span></p>
+        </div>
+        <p class="spaces__note">{t.sticky} {t.hash}</p>
+        <figure class="code">
+          <figcaption><span class="code__lang">{t.config}</span><span class="code__act"><button class="mini" type="button" data-copy="" data-copied={copied} data-parity-ignore><Icon name="copy" /><span>{copy}</span></button></span></figcaption>
+          <pre tabindex="0"><code class="language-json" data-config>{config}</code></pre>
+        </figure>
+      </div>
+      <div class="spaces__dialog">
+        <Picture src={dialog} alt={t.dialogAlt} widths={[480, 780, 1380]} sizes="(min-width: 64rem) 44rem, 92vw" formats={["avif", "webp"]} fallbackFormat="png" loading="lazy" />
+        <p>{t.dialog} <a href={pageOf(lang, "space-herder/")}>{t.more}<Fragment set:html={ARROW} /></a></p>
+      </div>
+    </div>
+  </div>
+</section>
